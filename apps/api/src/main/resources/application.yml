@@ -19,6 +19,19 @@ spring:
   mail:
     host: localhost
     port: 1025
+  mvc:
+    problemdetails:
+      enabled: true
+
+plataforma:
+  url-base-web: http://localhost:5173
+  email-remetente: nao-responda@plataforma.local
+  identidade:
+    cadastro:
+      # Ano de ingresso (4) + curso (3) + identificação (4 ou 5). O ano é conferido à
+      # parte (2000 até o ano seguinte ao atual). Aspas simples no YAML; em .properties
+      # ou variável de ambiente, "\" precisa ser dobrado: prefira [0-9] a \d.
+      formato-matricula: '^[0-9]{11,12}$'
 
 management:
   endpoints:

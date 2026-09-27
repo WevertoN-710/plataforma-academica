@@ -1,4 +1,6 @@
 -- Módulo identidade: contas, cadastros pendentes, tokens de verificação e papéis.
+-- Matrícula e e-mail chegam já em minúsculas e são consultados por igualdade simples
+-- (ADR 0023): os CHECKs garantem a normalização e os índices são sobre a própria coluna.
 
 CREATE TABLE identidade.usuario (
     id                   UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -15,6 +17,7 @@ CREATE TABLE identidade.usuario (
     CONSTRAINT ck_usuario_tipo_conta CHECK (tipo_conta IN ('ALUNO', 'SERVIDOR')),
     CONSTRAINT ck_usuario_status     CHECK (status IN ('PENDENTE', 'ATIVA', 'SUSPENSA', 'EXCLUIDA')),
     CONSTRAINT ck_usuario_email_minusculo CHECK (email = lower(email)),
+    CONSTRAINT ck_usuario_matricula_minuscula CHECK (matricula = lower(matricula)),
     -- Aluno sempre tem matrícula; servidor nunca tem.
     CONSTRAINT ck_usuario_matricula_por_tipo CHECK (
         (tipo_conta = 'ALUNO'    AND matricula IS NOT NULL) OR
@@ -22,8 +25,8 @@ CREATE TABLE identidade.usuario (
     )
 );
 
-CREATE UNIQUE INDEX ux_usuario_email     ON identidade.usuario (lower(email));
-CREATE UNIQUE INDEX ux_usuario_matricula ON identidade.usuario (lower(matricula));
+CREATE UNIQUE INDEX ux_usuario_email     ON identidade.usuario (email);
+CREATE UNIQUE INDEX ux_usuario_matricula ON identidade.usuario (matricula);
 
 
 CREATE TABLE identidade.cadastro_pendente (
@@ -35,12 +38,13 @@ CREATE TABLE identidade.cadastro_pendente (
     criado_em  TIMESTAMPTZ  NOT NULL DEFAULT now(),
 
     CONSTRAINT ck_cadastro_pendente_email_minusculo CHECK (email = lower(email)),
+    CONSTRAINT ck_cadastro_pendente_matricula_minuscula CHECK (matricula = lower(matricula)),
     CONSTRAINT ck_cadastro_pendente_expiracao CHECK (expira_em > criado_em)
 );
 
 CREATE UNIQUE INDEX ux_cadastro_pendente_token_hash ON identidade.cadastro_pendente (token_hash);
-CREATE INDEX ix_cadastro_pendente_email     ON identidade.cadastro_pendente (lower(email));
-CREATE INDEX ix_cadastro_pendente_matricula ON identidade.cadastro_pendente (lower(matricula));
+CREATE INDEX ix_cadastro_pendente_email     ON identidade.cadastro_pendente (email);
+CREATE INDEX ix_cadastro_pendente_matricula ON identidade.cadastro_pendente (matricula);
 CREATE INDEX ix_cadastro_pendente_expira_em ON identidade.cadastro_pendente (expira_em);
 
 
