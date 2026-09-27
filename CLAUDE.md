@@ -38,3 +38,9 @@ identidade, nucleo, pesquisa, mentoria, cargahoraria, auditoria
 
 ## Idioma
 Código, nomes e comentários em português. Respostas em português.
+
+## Tarefas
+Toda tarefa em `docs/tarefas/` segue o protocolo de `docs/tarefas/README.md`: leitura
+prévia, escopo, quando parar e perguntar, testes e verificação manual, e o formato
+obrigatório do relatório. Não commitar ao terminar: entregar o relatório e só fazer o
+commit ao receber exatamente `Aprovado. Faça o commit.`, com a mensagem indicada na tarefa.
