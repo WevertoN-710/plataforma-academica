@@ -5,8 +5,8 @@ import br.edu.ifpa.plataforma.identidade.dominio.CadastroPendente;
 import br.edu.ifpa.plataforma.identidade.dominio.Matricula;
 import br.edu.ifpa.plataforma.identidade.dominio.TokenDeVerificacao;
 import br.edu.ifpa.plataforma.identidade.infra.CadastroPendenteRepository;
-import br.edu.ifpa.plataforma.identidade.infra.ContasExistentes;
 import br.edu.ifpa.plataforma.identidade.infra.LimitadorDeTentativas;
+import br.edu.ifpa.plataforma.identidade.infra.UsuarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -26,18 +26,18 @@ import java.time.Year;
 public class CadastrarAluno {
 
     private final CadastroPendenteRepository pendentes;
-    private final ContasExistentes contas;
+    private final UsuarioRepository usuarios;
     private final LimitadorDeTentativas limitador;
     private final EnvioDeEmailDeAtivacao envio;
     private final CadastroProperties config;
     private final PlataformaProperties plataforma;
     private final Clock clock;
 
-    CadastrarAluno(CadastroPendenteRepository pendentes, ContasExistentes contas,
+    CadastrarAluno(CadastroPendenteRepository pendentes, UsuarioRepository usuarios,
                    LimitadorDeTentativas limitador, EnvioDeEmailDeAtivacao envio,
                    CadastroProperties config, PlataformaProperties plataforma, Clock clock) {
         this.pendentes = pendentes;
-        this.contas = contas;
+        this.usuarios = usuarios;
         this.limitador = limitador;
         this.envio = envio;
         this.config = config;
@@ -57,7 +57,7 @@ public class CadastrarAluno {
                 config.limitePorMatricula(), config.janelaDoLimite())) {
             return;
         }
-        if (contas.existeComMatriculaOuEmail(matricula)) {
+        if (usuarios.existsByMatriculaOrEmail(matricula.valor(), matricula.emailInstitucional())) {
             return;
         }
 

@@ -63,4 +63,9 @@ public class CadastroPendente {
     public Instant getExpiraEm() {
         return expiraEm;
     }
+
+    /** O link vale até o instante de expiração, exclusive. */
+    public boolean expirado(Instant agora) {
+        return !agora.isBefore(expiraEm);
+    }
 }
