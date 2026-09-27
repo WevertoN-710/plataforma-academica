@@ -68,7 +68,8 @@ para a S3. A 09 fecha a semana com o que estiver pronto.
 
 - Segundo fator (TOTP) para coordenação e administração: S3. **Obrigatório antes do piloto.**
 - Aceite de termos de uso e aviso de privacidade: S3, junto com o perfil.
-- Lugar do módulo de moderação (denúncias e suspensão por denúncia): decidir quando for
-  construído. Não pode ficar em `compartilhado`, porque dependeria de `identidade`.
+- Moderação (denúncias e suspensão por denúncia): lugar decidido no ADR 0025. Módulo do
+  topo `moderacao`, que chama a API pública dos módulos que modera. Nasce quando for
+  construído.
 - Limite por IP atrás de proxy: ADR 0022, prazo S6.
 - Separação dos usuários de banco (`app_migrador`, `app_runtime`): antes da publicação (S6).

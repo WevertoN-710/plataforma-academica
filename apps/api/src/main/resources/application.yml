@@ -1,10 +1,6 @@
 spring:
   application:
     name: plataforma
-  modulith:
-    events:
-      jdbc-schema-initialization:
-        enabled: true
   datasource:
     url: jdbc:postgresql://localhost:5432/plataforma
     username: plataforma

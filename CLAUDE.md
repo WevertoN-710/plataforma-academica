@@ -22,16 +22,40 @@ Monorepo: `apps/api` (Spring Boot 4, Java 21, Maven) e `apps/web` (React + TS + 
 - Fronteiras entre módulos verificadas pelo Spring Modulith (`ModulithTest`).
 - Não incluir `Co-Authored-By` nos commits.
 
-## Estrutura de módulos (pacotes em br.edu.ifpa.plataforma)
-identidade, perfil, competencias, oportunidades, notificacoes, moderacao,
-auditoria, metricas, cargahoraria, pesquisa, mentoria, compartilhado
+## Estrutura de módulos (pacotes em br.edu.ifpa.plataforma) — ADR 0025
+- `identidade` — contas, cadastro, ativação, login, sessão, senhas, TOTP, papéis
+- `perfil` — perfis, cursos, disciplinas e competências
+- `oportunidades` — oportunidade genérica, solicitações, vínculos, mural e feed
+- `pesquisa` — módulo I
+- `mentoria` — módulo II, incluindo carga horária por enquanto
+- `compartilhado` — segurança, tratamento de erros, auditoria e envio de notificações.
+  Não depende de nenhum outro módulo.
 
-Dentro de cada módulo: `web` (controllers e DTOs), `aplicacao` (casos de uso,
-transações), `dominio` (entidades e regras), `infra` (repositórios).
-O núcleo nunca depende dos módulos de domínio.
+**Módulos do topo:** funcionalidades que atravessam vários módulos ficam no topo:
+dependem dos outros módulos, e nenhum módulo depende delas.
+- `metricas` — somente leitura, consultas via `JdbcClient` (ADR 0023)
+- `moderacao` — denúncias e suspensão por denúncia; chama a API pública dos módulos que
+  modera. Não pode ficar em `compartilhado`, porque dependeria de `identidade`.
+
+Cada módulo nasce na tarefa que o usar; não criar pacotes vazios.
+
+**Comunicação:** um módulo chama a API pública do outro diretamente, dentro da mesma
+transação. A API pública são os tipos públicos no pacote raiz do módulo; os subpacotes
+são internos. Sem registro persistente de eventos do Spring Modulith. Para agir depois
+do commit (ex.: enviar e-mail), usar o próprio Spring (`TransactionSynchronization`,
+`@TransactionalEventListener`).
+
+**Camadas proporcionais:** módulos com regra de negócio têm `web` (controllers e DTOs),
+`aplicacao` (casos de uso, transações), `dominio` (entidades e regras) e `infra`
+(repositórios). Módulos simples podem ter só `web` e `aplicacao`.
 
 ## Schemas do banco
-identidade, nucleo, pesquisa, mentoria, cargahoraria, auditoria
+Schema não corresponde necessariamente a um módulo (ADR 0025):
+- `identidade` — módulo `identidade`
+- `nucleo` — módulos `perfil` e `oportunidades`
+- `pesquisa` — módulo `pesquisa`
+- `mentoria` e `cargahoraria` — módulo `mentoria`
+- `auditoria` — módulo `compartilhado`
 
 ## Ambiente local
 `docker compose up -d` sobe PostgreSQL (5432) e Mailpit (1025 SMTP / 8025 web).
