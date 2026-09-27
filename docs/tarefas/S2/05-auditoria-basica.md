@@ -1,8 +1,8 @@
-# Tarefa 04 — Auditoria básica
+# Tarefa 05 — Auditoria básica
 
 - **Semana:** S2 · **Branch:** `feature/identidade`
 - **Requisitos:** RF-NUC-17, RNF-SEG-11, RNF-SEG-29, RNF-PRI-03
-- **Depende de:** tarefa 02
+- **Depende de:** tarefa 04 (simplificação)
 
 ## Objetivo
 
@@ -12,7 +12,8 @@ primeiro dia.
 
 ## Contexto e decisões já tomadas
 
-- A auditoria é um módulo do núcleo e não depende de nenhum outro módulo.
+- Pela ADR 0025, a auditoria fica no módulo `compartilhado`, que não depende de nenhum
+  outro módulo. Os demais módulos a chamam diretamente pela API pública.
 - A trilha é **somente de inclusão**: nenhum registro pode ser alterado ou apagado, nem
   pela própria aplicação.
 - Os usuários de banco separados (`app_migrador`, `app_runtime`) só virão na S6. Até lá, a
@@ -33,8 +34,9 @@ Tabela `auditoria.evento_auditoria`:
 - Índices em `ocorrido_em` e `ator_id`
 - **Gatilho** que lança exceção em qualquer `UPDATE` ou `DELETE` na tabela.
 
-### API pública do módulo
-- Interface em `auditoria.api` para registrar eventos, usada pelos outros módulos.
+### API pública
+- Interface em `compartilhado` para registrar eventos, chamada diretamente pelos outros
+  módulos (sem barramento de eventos, conforme ADR 0025).
 - Registro de ação **bem-sucedida** participa da transação da ação: se a ação for desfeita,
   o registro também é; se o registro falhar, a ação falha.
 - Registro de **falha** (ex.: login incorreto, que não tem transação de negócio) é gravado
@@ -57,7 +59,7 @@ guardam apenas metadados (tipo de conta, motivo da falha, papel concedido).
 - Se a ativação falhar depois do registro, o evento também é desfeito.
 - Nenhum evento contém senha, token ou hash (inspecionar os `detalhes` gravados nos testes
   das tarefas 01 a 03).
-- `ModulithTest` continua passando, com `identidade` dependendo só da API de `auditoria`.
+- `ModulithTest` continua passando, com `identidade` dependendo só da API pública de `compartilhado`.
 
 ## Verificação manual
 

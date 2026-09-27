@@ -1,8 +1,8 @@
-# Tarefa 05 — Login, sessão e logout
+# Tarefa 06 — Login, sessão e logout
 
 - **Semana:** S2 · **Branch:** `feature/identidade`
 - **Requisitos:** RF-NUC-03, RF-NUC-04, RN-03, RNF-SEG-03, 05, 21
-- **Depende de:** tarefas 02, 03 e 04
+- **Depende de:** tarefas 02, 03 e 05
 
 ## Objetivo
 
@@ -104,9 +104,15 @@ identificador digitado), `LOGOUT`, `SESSOES_ENCERRADAS`.
    chamar `/me` de novo e obter 401.
 4. Errar a senha seis vezes e obter 429.
 
+## Preparação para o TOTP (S3)
+
+O segundo fator chega na S3, mas o login já deve nascer preparado para ele: isole a etapa
+que cria a sessão autenticada, de modo que a S3 possa inserir um estado intermediário
+("senha validada, segundo fator pendente") sem reescrever o fluxo. Não implemente o TOTP.
+
 ## Fora do escopo
 
-Segundo fator TOTP (S3). Tela de login no frontend (S3). Recuperação de senha (tarefa 06).
+Segundo fator TOTP (S3). Tela de login no frontend (S3). Recuperação de senha (tarefa 07).
 
 ## Critério de pronto
 

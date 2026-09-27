@@ -1,8 +1,8 @@
-# Tarefa 06 — Recuperação e alteração de senha
+# Tarefa 07 — Recuperação e alteração de senha
 
 - **Semana:** S2 · **Branch:** `feature/identidade`
 - **Requisitos:** RF-NUC-05, RF-NUC-06, RN-03, RNF-SEG-22
-- **Depende de:** tarefa 05
+- **Depende de:** tarefa 06
 
 ## Objetivo
 

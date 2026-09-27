@@ -16,7 +16,7 @@ Ao receber "Execute docs/tarefas/<semana>/<arquivo>.md":
 
 ### Durante
 4. Implemente apenas o que está em "O que implementar". Nada da seção "Fora do escopo".
-5. Respeite as camadas (`web`, `aplicacao`, `dominio`, `infra`) e as regras do `CLAUDE.md`.
+5. Respeite as camadas e as regras do `CLAUDE.md`.
 6. **Pare e pergunte** antes de seguir se encontrar algo que mude arquitetura, segurança,
    estrutura do banco já publicada, ou que contradiga a tarefa ou um ADR.
 7. Decisões menores (nomes, organização interna, detalhes de implementação): decida e
@@ -52,22 +52,23 @@ Ao receber "Execute docs/tarefas/<semana>/<arquivo>.md":
 | Nº | Tarefa | Requisitos | Situação |
 |---|---|---|---|
 | 01 | Cadastro de aluno com envio de e-mail | RF-NUC-01 | Concluída |
-| 02 | Ativação da conta | RF-NUC-01, RN-02 | A fazer |
-| 03 | Cadastro de servidor | RF-NUC-02 | A fazer |
-| 04 | Auditoria básica | RF-NUC-17, RNF-SEG-11, 29 | A fazer |
-| 05 | Login, sessão e logout | RF-NUC-03, 04 | A fazer |
-| 06 | Recuperação e alteração de senha | RF-NUC-05, 06 | A fazer |
-| 07 | Papéis, primeiro administrador e suspensão | RF-NUC-15 | A fazer |
-| 08 | Integração contínua e pull request da S2 | RNF-SEG-13, 31 | A fazer |
+| 02 | Ativação da conta | RF-NUC-01, RN-02 | Concluída |
+| 03 | Cadastro de servidor | RF-NUC-02 | Concluída |
+| 04 | Simplificação da arquitetura | ADR 0025 | A fazer |
+| 05 | Auditoria básica | RF-NUC-17, RNF-SEG-11, 29 | A fazer |
+| 06 | Login, sessão e logout | RF-NUC-03, 04 | A fazer |
+| 07 | Recuperação e alteração de senha | RF-NUC-05, 06 | A fazer |
+| 08 | Papéis, primeiro administrador e suspensão | RF-NUC-15 | A fazer |
+| 09 | Integração contínua e pull request da S2 | RNF-SEG-13, 31 | A fazer |
 
-**Prioridade se a semana apertar:** 02, 04 e 05 são indispensáveis. 06 e 07 podem passar
-para a S3. A 08 fecha a semana com o que estiver pronto.
+**Prioridade se a semana apertar:** 04, 05 e 06 são indispensáveis. 07 e 08 podem passar
+para a S3. A 09 fecha a semana com o que estiver pronto.
 
 ## Pendências registradas (não fazer agora)
 
-- Segundo fator (TOTP) para coordenação e administração: S3. Obrigatório antes do piloto.
+- Segundo fator (TOTP) para coordenação e administração: S3. **Obrigatório antes do piloto.**
 - Aceite de termos de uso e aviso de privacidade: S3, junto com o perfil.
-- Tabela `event_publication` criada pela biblioteca Spring Modulith: migrar o DDL oficial
-  para uma migração Flyway e desligar `jdbc-schema-initialization` antes do piloto.
+- Lugar do módulo de moderação (denúncias e suspensão por denúncia): decidir quando for
+  construído. Não pode ficar em `compartilhado`, porque dependeria de `identidade`.
 - Limite por IP atrás de proxy: ADR 0022, prazo S6.
 - Separação dos usuários de banco (`app_migrador`, `app_runtime`): antes da publicação (S6).

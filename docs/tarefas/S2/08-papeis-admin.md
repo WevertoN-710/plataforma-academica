@@ -1,8 +1,8 @@
-# Tarefa 07 — Papéis, primeiro administrador e suspensão
+# Tarefa 08 — Papéis, primeiro administrador e suspensão
 
 - **Semana:** S2 · **Branch:** `feature/identidade`
 - **Requisitos:** RF-NUC-15, RN-19, RN-20, RNF-SEG-06
-- **Depende de:** tarefa 05
+- **Depende de:** tarefa 06
 
 ## Objetivo
 
@@ -42,7 +42,7 @@ administrador conceda e revogue papéis e suspenda contas.
   afetado, para que as permissões novas valham imediatamente.
 - Um administrador não pode revogar o próprio papel se for o último administrador ativo.
 - Um administrador não pode suspender a si mesmo.
-- Conta suspensa não entra (já coberto pela tarefa 05).
+- Conta suspensa não entra (já coberto pela tarefa 06).
 
 ### Auditoria
 `PAPEL_CONCEDIDO`, `PAPEL_REVOGADO`, `CONTA_SUSPENSA`, `CONTA_REATIVADA`, com o
