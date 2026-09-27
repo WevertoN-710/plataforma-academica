@@ -19,6 +19,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/cadastro/aluno").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/cadastro/servidor").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/ativacao").permitAll()
                         .anyRequest().authenticated());
         return http.build();

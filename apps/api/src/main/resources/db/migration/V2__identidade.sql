@@ -31,20 +31,31 @@ CREATE UNIQUE INDEX ux_usuario_matricula ON identidade.usuario (matricula);
 
 CREATE TABLE identidade.cadastro_pendente (
     id         UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    tipo_conta VARCHAR(20)  NOT NULL,
     email      VARCHAR(254) NOT NULL,
     matricula  VARCHAR(30),
     token_hash VARCHAR(128) NOT NULL,
     expira_em  TIMESTAMPTZ  NOT NULL,
     criado_em  TIMESTAMPTZ  NOT NULL DEFAULT now(),
 
+    CONSTRAINT ck_cadastro_pendente_tipo_conta CHECK (tipo_conta IN ('ALUNO', 'SERVIDOR')),
     CONSTRAINT ck_cadastro_pendente_email_minusculo CHECK (email = lower(email)),
     CONSTRAINT ck_cadastro_pendente_matricula_minuscula CHECK (matricula = lower(matricula)),
+    -- Mesma regra de identidade.usuario: aluno sempre tem matrícula; servidor nunca tem.
+    CONSTRAINT ck_cadastro_pendente_matricula_por_tipo CHECK (
+        (tipo_conta = 'ALUNO'    AND matricula IS NOT NULL) OR
+        (tipo_conta = 'SERVIDOR' AND matricula IS NULL)
+    ),
     CONSTRAINT ck_cadastro_pendente_expiracao CHECK (expira_em > criado_em)
 );
 
 CREATE UNIQUE INDEX ux_cadastro_pendente_token_hash ON identidade.cadastro_pendente (token_hash);
-CREATE INDEX ix_cadastro_pendente_email     ON identidade.cadastro_pendente (email);
-CREATE INDEX ix_cadastro_pendente_matricula ON identidade.cadastro_pendente (matricula);
+-- No máximo um pedido pendente por e-mail e por matrícula. Dois pedidos simultâneos para
+-- o mesmo endereço não geram dois links válidos: o segundo esbarra no índice e é
+-- tratado pela aplicação como pedido duplicado.
+CREATE UNIQUE INDEX ux_cadastro_pendente_email ON identidade.cadastro_pendente (email);
+CREATE UNIQUE INDEX ux_cadastro_pendente_matricula ON identidade.cadastro_pendente (matricula)
+    WHERE matricula IS NOT NULL;
 CREATE INDEX ix_cadastro_pendente_expira_em ON identidade.cadastro_pendente (expira_em);
 
 
@@ -77,7 +88,8 @@ CREATE TABLE identidade.papel_usuario (
 
     CONSTRAINT fk_papel_usuario_usuario
         FOREIGN KEY (usuario_id) REFERENCES identidade.usuario (id),
-    -- Nulo apenas para papéis concedidos na carga inicial (primeiro ADMIN).
+    -- Nulo apenas para papéis concedidos sem um administrador: o SERVIDOR recebido
+    -- automaticamente na ativação e o primeiro ADMIN, da carga inicial.
     CONSTRAINT fk_papel_usuario_concedido_por
         FOREIGN KEY (concedido_por) REFERENCES identidade.usuario (id),
     CONSTRAINT ck_papel_usuario_papel

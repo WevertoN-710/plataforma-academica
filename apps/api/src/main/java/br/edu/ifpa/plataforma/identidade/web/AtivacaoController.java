@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 class AtivacaoController {
 
     private static final MensagemResponse CONTA_ATIVADA = new MensagemResponse(
-            "Conta ativada. Entre com sua matrícula e a senha que você definiu.");
+            "Conta ativada. Você já pode entrar com a senha que definiu.");
     private static final MensagemResponse LINK_INVALIDO = new MensagemResponse(
             "Link de ativação inválido ou expirado.");
 

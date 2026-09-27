@@ -5,8 +5,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;
 
+// Os valores chegam já em minúsculas (ADR 0023). As consultas valem para qualquer conta,
+// em qualquer status.
 public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
 
-    /** Qualquer conta, em qualquer status. Os dois valores chegam já em minúsculas (ADR 0023). */
+    // Só para aluno: com matrícula nula, o Spring Data geraria "matricula is null" e
+    // encontraria qualquer servidor.
     boolean existsByMatriculaOrEmail(String matricula, String email);
+
+    boolean existsByEmail(String email);
 }

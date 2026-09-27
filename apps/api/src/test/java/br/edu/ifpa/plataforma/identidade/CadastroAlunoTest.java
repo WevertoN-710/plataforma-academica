@@ -16,13 +16,18 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import javax.sql.DataSource;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.sql.Connection;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -46,6 +51,9 @@ class CadastroAlunoTest {
 
     @Autowired
     JdbcClient jdbc;
+
+    @Autowired
+    DataSource dataSource;
 
     @MockitoBean
     EnvioDeEmailDeAtivacao envio;
@@ -121,6 +129,45 @@ class CadastroAlunoTest {
     }
 
     @Test
+    void pedidosSimultaneosParaAMesmaMatriculaGeramUmCadastroEUmEmail() throws Exception {
+        String matricula = novaMatricula();
+        String email = matricula + "@aluno.ifpa.edu.br";
+        var executor = Executors.newFixedThreadPool(2);
+        MockHttpServletResponse primeira;
+        MockHttpServletResponse segunda;
+
+        // Inserção não confirmada com a mesma matrícula: os dois pedidos passam pela
+        // exclusão do anterior e param no índice único esperando por ela. Quando ela é
+        // desfeita, os dois estão dentro da transação ao mesmo tempo: um grava e o outro
+        // esbarra no índice.
+        try (Connection bloqueio = dataSource.getConnection()) {
+            bloqueio.setAutoCommit(false);
+            try (var insercao = bloqueio.prepareStatement("""
+                    insert into identidade.cadastro_pendente (tipo_conta, email, matricula, token_hash, expira_em)
+                    values ('ALUNO', ?, ?, 'bloqueio-do-teste', now() + interval '30 minutes')
+                    """)) {
+                insercao.setString(1, email);
+                insercao.setString(2, matricula);
+                insercao.executeUpdate();
+            }
+            Future<MockHttpServletResponse> a = executor.submit(() -> solicitar(matricula, novoIp()));
+            Future<MockHttpServletResponse> b = executor.submit(() -> solicitar(matricula, novoIp()));
+            aguardarSessoesBloqueadas(2);
+            bloqueio.rollback();
+
+            primeira = a.get(10, TimeUnit.SECONDS);
+            segunda = b.get(10, TimeUnit.SECONDS);
+        } finally {
+            executor.shutdownNow();
+        }
+
+        assertThat(primeira.getStatus()).isEqualTo(segunda.getStatus()).isEqualTo(202);
+        assertThat(primeira.getContentAsString()).isEqualTo(segunda.getContentAsString());
+        assertThat(pendentesDe(matricula)).isEqualTo(1);
+        verify(envio, times(1)).enviar(eq(email), any());
+    }
+
+    @Test
     void limitePorMatriculaNaoMudaAResposta() throws Exception {
         String matricula = novaMatricula();
         List<String> corpos = new java.util.ArrayList<>();
@@ -180,6 +227,22 @@ class CadastroAlunoTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"matricula\":\"" + matricula + "\"}"))
                 .andReturn().getResponse();
+    }
+
+    private void aguardarSessoesBloqueadas(int quantidade) throws InterruptedException {
+        long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < limite) {
+            int bloqueadas = jdbc.sql("""
+                            select count(*) from pg_stat_activity
+                             where datname = current_database() and wait_event_type = 'Lock'
+                            """)
+                    .query(Integer.class).single();
+            if (bloqueadas >= quantidade) {
+                return;
+            }
+            Thread.sleep(20);
+        }
+        throw new AssertionError("Os pedidos não chegaram ao índice único a tempo");
     }
 
     private int pendentesDe(String matricula) {

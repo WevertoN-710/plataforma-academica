@@ -14,8 +14,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Conta da plataforma. Só passa a existir quando o cadastro é concluído: para o aluno,
- * na ativação pelo link enviado ao e-mail institucional.
+ * Conta da plataforma. Só passa a existir quando o cadastro é concluído, na ativação
+ * pelo link enviado ao e-mail institucional.
  */
 @Entity
 @Table(schema = "identidade", name = "usuario")
@@ -56,6 +56,20 @@ public class Usuario {
         usuario.tipoConta = TipoConta.ALUNO;
         usuario.matricula = matricula.valor();
         usuario.email = matricula.emailInstitucional();
+        usuario.senhaHash = senhaHash;
+        usuario.status = StatusConta.ATIVA;
+        usuario.criadoEm = agora;
+        return usuario;
+    }
+
+    /**
+     * Servidor que concluiu a ativação. Nasce ativo e sem matrícula; o papel básico
+     * {@link Papel#SERVIDOR} é gravado à parte ({@link PapelUsuario#servidorNaAtivacao}).
+     */
+    public static Usuario servidorAtivo(EmailDeServidor email, String senhaHash, Instant agora) {
+        var usuario = new Usuario();
+        usuario.tipoConta = TipoConta.SERVIDOR;
+        usuario.email = email.valor();
         usuario.senhaHash = senhaHash;
         usuario.status = StatusConta.ATIVA;
         usuario.criadoEm = agora;
