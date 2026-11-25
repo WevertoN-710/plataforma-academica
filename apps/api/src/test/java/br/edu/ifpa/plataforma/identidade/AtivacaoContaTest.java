@@ -81,6 +81,11 @@ class AtivacaoContaTest {
     EnvioDeEmailDeAtivacao envio;
 
     @AfterEach
+    void auditoriaSemDadosSensiveis() {
+        ConferenciaDaAuditoria.nenhumDadoSensivel(jdbc);
+    }
+
+    @AfterEach
     void reiniciarRelogio() {
         relogio.reiniciar();
     }

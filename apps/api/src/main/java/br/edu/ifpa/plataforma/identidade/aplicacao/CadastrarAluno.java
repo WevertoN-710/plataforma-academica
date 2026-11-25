@@ -49,6 +49,6 @@ public class CadastrarAluno {
         }
 
         var token = TokenDeVerificacao.gerar();
-        pedido.registrar(CadastroPendente.deAluno(matricula, token.hash(), clock.instant()), token);
+        pedido.registrar(CadastroPendente.deAluno(matricula, token.hash(), clock.instant()), token, ipDeOrigem);
     }
 }

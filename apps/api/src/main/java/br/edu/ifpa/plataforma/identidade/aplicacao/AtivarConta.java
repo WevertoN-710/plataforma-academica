@@ -1,5 +1,7 @@
 package br.edu.ifpa.plataforma.identidade.aplicacao;
 
+import br.edu.ifpa.plataforma.compartilhado.Auditoria;
+import br.edu.ifpa.plataforma.compartilhado.EventoAuditavel;
 import br.edu.ifpa.plataforma.identidade.dominio.CadastroPendente;
 import br.edu.ifpa.plataforma.identidade.dominio.EmailDeServidor;
 import br.edu.ifpa.plataforma.identidade.dominio.Matricula;
@@ -29,15 +31,17 @@ public class AtivarConta {
     private final PapelUsuarioRepository papeis;
     private final PoliticaDeSenha politica;
     private final PasswordEncoder encoder;
+    private final Auditoria auditoria;
     private final Clock clock;
 
     AtivarConta(CadastroPendenteRepository pendentes, UsuarioRepository usuarios, PapelUsuarioRepository papeis,
-                PoliticaDeSenha politica, PasswordEncoder encoder, Clock clock) {
+                PoliticaDeSenha politica, PasswordEncoder encoder, Auditoria auditoria, Clock clock) {
         this.pendentes = pendentes;
         this.usuarios = usuarios;
         this.papeis = papeis;
         this.politica = politica;
         this.encoder = encoder;
+        this.auditoria = auditoria;
         this.clock = clock;
     }
 
@@ -60,16 +64,21 @@ public class AtivarConta {
         }
 
         String senhaHash = encoder.encode(senha);
-        switch (pendente.getTipoConta()) {
+        Usuario usuario = switch (pendente.getTipoConta()) {
             case ALUNO -> usuarios.save(Usuario.alunoAtivo(
                     new Matricula(pendente.getMatricula()), senhaHash, clock.instant()));
             case SERVIDOR -> {
                 var servidor = usuarios.save(Usuario.servidorAtivo(
                         new EmailDeServidor(pendente.getEmail()), senhaHash, clock.instant()));
                 papeis.save(PapelUsuario.servidorNaAtivacao(servidor.getId(), clock.instant()));
+                yield servidor;
             }
-        }
+        };
         pendentes.delete(pendente);
+
+        auditoria.registrarSucesso(EventoAuditavel.daAcao(AcaoAuditada.CONTA_ATIVADA)
+                .comAtor(usuario.getId())
+                .comAlvo(AlvoAuditado.USUARIO, usuario.getId()));
     }
 
     private boolean contaJaExiste(CadastroPendente pendente) {

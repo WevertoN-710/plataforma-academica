@@ -58,7 +58,7 @@ Schema não corresponde necessariamente a um módulo (ADR 0025):
 - `auditoria` — módulo `compartilhado`
 
 ## Ambiente local
-`docker compose up -d` sobe PostgreSQL (5432) e Mailpit (1025 SMTP / 8025 web).
+`docker compose up -d` sobe PostgreSQL (5433) e Mailpit (1025 SMTP / 8025 web).
 
 ## Idioma
 Código, nomes e comentários em português. Respostas em português.

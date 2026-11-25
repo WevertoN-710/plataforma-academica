@@ -2,6 +2,7 @@ package br.edu.ifpa.plataforma.identidade;
 
 import br.edu.ifpa.plataforma.TestcontainersConfiguration;
 import br.edu.ifpa.plataforma.identidade.aplicacao.EnvioDeEmailDeAtivacao;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -57,6 +58,11 @@ class CadastroAlunoTest {
 
     @MockitoBean
     EnvioDeEmailDeAtivacao envio;
+
+    @AfterEach
+    void auditoriaSemDadosSensiveis() {
+        ConferenciaDaAuditoria.nenhumDadoSensivel(jdbc);
+    }
 
     @Test
     void tokenEhGuardadoSomenteComoHash() throws Exception {

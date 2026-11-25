@@ -54,8 +54,8 @@ Ao receber "Execute docs/tarefas/<semana>/<arquivo>.md":
 | 01 | Cadastro de aluno com envio de e-mail | RF-NUC-01 | Concluída |
 | 02 | Ativação da conta | RF-NUC-01, RN-02 | Concluída |
 | 03 | Cadastro de servidor | RF-NUC-02 | Concluída |
-| 04 | Simplificação da arquitetura | ADR 0025 | A fazer |
-| 05 | Auditoria básica | RF-NUC-17, RNF-SEG-11, 29 | A fazer |
+| 04 | Simplificação da arquitetura | ADR 0025 | Concluída |
+| 05 | Auditoria básica | RF-NUC-17, RNF-SEG-11, 29 | Concluída |
 | 06 | Login, sessão e logout | RF-NUC-03, 04 | A fazer |
 | 07 | Recuperação e alteração de senha | RF-NUC-05, 06 | A fazer |
 | 08 | Papéis, primeiro administrador e suspensão | RF-NUC-15 | A fazer |

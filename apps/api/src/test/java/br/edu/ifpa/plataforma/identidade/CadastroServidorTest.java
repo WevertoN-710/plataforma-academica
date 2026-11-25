@@ -3,6 +3,7 @@ package br.edu.ifpa.plataforma.identidade;
 import br.edu.ifpa.plataforma.TestcontainersConfiguration;
 import br.edu.ifpa.plataforma.identidade.aplicacao.EnvioDeEmailDeAtivacao;
 import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -48,6 +49,11 @@ class CadastroServidorTest {
 
     @MockitoBean
     EnvioDeEmailDeAtivacao envio;
+
+    @AfterEach
+    void auditoriaSemDadosSensiveis() {
+        ConferenciaDaAuditoria.nenhumDadoSensivel(jdbc);
+    }
 
     @Test
     void emailValidoRecebeOLinkDeAtivacao() throws Exception {

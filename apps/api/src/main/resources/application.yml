@@ -2,7 +2,7 @@ spring:
   application:
     name: plataforma
   datasource:
-    url: jdbc:postgresql://localhost:5432/plataforma
+    url: jdbc:postgresql://localhost:5433/plataforma
     username: plataforma
     password: dev
   jpa:

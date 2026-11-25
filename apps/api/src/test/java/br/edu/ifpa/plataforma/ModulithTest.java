@@ -23,4 +23,14 @@ class ModulithTest {
         assertThat(compartilhado.getDirectDependencies(MODULOS).uniqueModules().map(ApplicationModule::getDisplayName))
                 .isEmpty();
     }
+
+    // ADR 0025: a API pública de um módulo são os tipos do pacote raiz dele.
+    @Test
+    void identidadeDependeSoDaApiPublicaDeCompartilhado() {
+        ApplicationModule identidade = MODULOS.getModuleByName("identidade").orElseThrow();
+
+        assertThat(identidade.getDirectDependencies(MODULOS).stream()
+                .map(dependencia -> dependencia.getTargetType().getPackageName()))
+                .containsOnly("br.edu.ifpa.plataforma.compartilhado");
+    }
 }

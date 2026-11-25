@@ -48,6 +48,6 @@ public class CadastrarServidor {
         }
 
         var token = TokenDeVerificacao.gerar();
-        pedido.registrar(CadastroPendente.deServidor(email, token.hash(), clock.instant()), token);
+        pedido.registrar(CadastroPendente.deServidor(email, token.hash(), clock.instant()), token, ipDeOrigem);
     }
 }
