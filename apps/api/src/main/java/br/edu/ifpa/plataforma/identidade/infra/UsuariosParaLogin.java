@@ -1,0 +1,37 @@
+package br.edu.ifpa.plataforma.identidade.infra;
+
+import br.edu.ifpa.plataforma.identidade.dominio.IdentificadorDeLogin;
+import br.edu.ifpa.plataforma.identidade.dominio.StatusConta;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Component;
+
+/**
+ * Carrega a conta para conferir a senha. O nome devolvido é o id do usuário.
+ *
+ * <p>Conta que não está ativa é tratada como inexistente: o provedor do Spring Security
+ * recusaria uma conta desabilitada sem calcular o hash, e o tempo denunciaria que ela existe
+ * (RNF-SEG-21). Pelo mesmo motivo, os papéis são lidos só depois da senha conferida.
+ */
+@Component
+class UsuariosParaLogin implements UserDetailsService {
+
+    private final UsuarioRepository usuarios;
+
+    UsuariosParaLogin(UsuarioRepository usuarios) {
+        this.usuarios = usuarios;
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String informado) {
+        return usuarios.buscarPorIdentificador(IdentificadorDeLogin.de(informado))
+                .filter(usuario -> usuario.getStatus() == StatusConta.ATIVA)
+                .map(usuario -> User.withUsername(usuario.getId().toString())
+                        .password(usuario.getSenhaHash())
+                        .roles(usuario.getTipoConta().name())
+                        .build())
+                .orElseThrow(() -> new UsernameNotFoundException("Conta inexistente ou não ativa"));
+    }
+}

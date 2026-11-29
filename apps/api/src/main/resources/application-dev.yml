@@ -1,0 +1,6 @@
+# Só para o ambiente local, que usa HTTP. Nunca ativar este perfil em ambiente publicado.
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false

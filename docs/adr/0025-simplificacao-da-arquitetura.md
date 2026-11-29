@@ -1,0 +1,107 @@
+# ADR 0025 — Simplificação da arquitetura: seis módulos e sem eventos persistentes
+
+- **Status:** Aceita
+- **Data:** 2026-09-27
+- **Módulo:** todos
+
+## Contexto
+
+A arquitetura foi desenhada com muitos módulos (identidade, perfil, competências,
+oportunidades, notificações, moderação, auditoria, métricas, carga horária, pesquisa,
+mentoria e compartilhado), comunicação por eventos com registro persistente do Spring
+Modulith e as quatro camadas (`web`, `aplicacao`, `dominio`, `infra`) em todo módulo.
+
+O projeto é tocado por uma equipe pequena, com poucas horas por semana, para algumas
+centenas de usuários. Cada módulo, evento e camada a mais custa tempo de construção e de
+manutenção, e boa parte desse custo protegia a arquitetura contra um crescimento que
+não está previsto.
+
+O registro persistente de eventos também deixava uma pendência: a tabela
+`event_publication` era criada pela biblioteca (`jdbc-schema-initialization`), fora das
+migrações Flyway, o que contraria a regra de que toda estrutura do banco vem por migração.
+
+A régua desta decisão: **complexidade que protege pessoas fica; complexidade que protege
+a arquitetura contra um futuro hipotético sai.**
+
+## Decisão
+
+### 1. Seis módulos
+
+| Módulo | Conteúdo |
+|---|---|
+| `identidade` | contas, cadastro, ativação, login, sessão, senhas, TOTP, papéis |
+| `perfil` | perfis, cursos, disciplinas e competências |
+| `oportunidades` | oportunidade genérica, solicitações, vínculos, mural e feed |
+| `pesquisa` | módulo I |
+| `mentoria` | módulo II, incluindo carga horária por enquanto |
+| `compartilhado` | segurança, tratamento de erros, auditoria e envio de notificações |
+
+- `compartilhado` **não pode depender de nenhum outro módulo**. Os demais podem depender
+  dele.
+- Moderação e métricas não entram nesta lista: são módulos do topo (item 4).
+- Cada módulo nasce na tarefa que o usar; não se criam pacotes vazios.
+
+### 2. Comunicação por chamada direta, sem registro persistente de eventos
+
+- Um módulo usa outro chamando a API pública dele, de forma síncrona e dentro da mesma
+  transação.
+- A API pública de um módulo são os tipos públicos no pacote raiz do módulo (por exemplo,
+  `br.edu.ifpa.plataforma.identidade`). Os subpacotes (`web`, `aplicacao`, `dominio`,
+  `infra`) são internos: o Spring Modulith recusa o acesso a eles vindo de outro módulo.
+- O registro persistente de eventos do Spring Modulith (`spring-modulith-starter-jdbc`,
+  tabela `event_publication`) sai, assim como os componentes de execução, observabilidade
+  e Actuator do Modulith. Fica apenas o `spring-modulith-starter-test`, usado pelo
+  `ModulithTest`.
+- Os mecanismos do próprio Spring continuam permitidos: `TransactionSynchronization` ou
+  `@TransactionalEventListener` para agir depois do commit (por exemplo, enviar e-mail).
+
+### 3. Camadas proporcionais
+
+- Módulos com regra de negócio mantêm `web`, `aplicacao`, `dominio` e `infra`.
+- Módulos simples podem ter só `web` e `aplicacao`.
+
+### 4. Módulos do topo
+
+Funcionalidades que atravessam vários módulos ficam no topo da arquitetura: **dependem dos
+outros módulos, e nenhum módulo depende delas.** Assim, elas enxergam tudo o que precisam
+sem criar ciclos e sem puxar dependências para dentro de `compartilhado`.
+
+- `metricas`: somente leitura. Consultas por `JdbcClient`, por serem agregações que não
+  correspondem a uma tabela (ADR 0023). Não escreve em nenhuma tabela.
+- `moderacao` (denúncias e suspensão por denúncia): chama a API pública dos módulos que
+  modera, como `identidade` para suspender uma conta. Não pode ficar em `compartilhado`,
+  porque precisaria depender de `identidade` e criaria um ciclo.
+- Os dois nascem apenas quando forem construídos.
+
+## O que não muda
+
+- O `ModulithTest` continua verificando as fronteiras entre os módulos e passa a
+  verificar também que `compartilhado` não depende de nenhum outro.
+- Todos os controles de segurança do `CLAUDE.md`: autorização que nega por padrão, papel e
+  propriedade em toda operação, 404 para recurso invisível, mensagens genéricas, Argon2id,
+  tokens só como hash, sessão em cookie.
+- O TOTP continua obrigatório para papéis elevados antes do piloto (S3).
+- Os schemas do banco (V1) continuam os mesmos. Schema é decisão de armazenamento, e um
+  schema não corresponde necessariamente a um módulo:
+
+  | Schema | Usado por |
+  |---|---|
+  | `identidade` | `identidade` |
+  | `nucleo` | `perfil` e `oportunidades` |
+  | `pesquisa` | `pesquisa` |
+  | `mentoria`, `cargahoraria` | `mentoria` |
+  | `auditoria` | `compartilhado` |
+
+## Consequências
+
+- Menos pacotes, menos código de ligação e nenhum estado de eventos para acompanhar
+  (publicações incompletas, reprocessamento).
+- Uma falha em um passo feito por outro módulo desfaz a operação inteira, porque tudo roda
+  na mesma transação. Não há consistência eventual para tratar.
+- A tabela `event_publication` deixa de existir e sai da lista de pendências antes do
+  piloto.
+- O acoplamento entre módulos passa a ser explícito nas chamadas. Se um módulo precisar
+  reagir a outro sem depender dele, o caminho é um evento do próprio Spring
+  (`ApplicationEventPublisher`), síncrono, e não a volta do registro persistente.
+- **Reavaliar** se o número de usuários ou de equipes crescer a ponto de uma operação
+  precisar continuar mesmo com a falha de outro módulo.
