@@ -58,11 +58,20 @@ Ao receber "Execute docs/tarefas/<semana>/<arquivo>.md":
 | 05 | Auditoria básica | RF-NUC-17, RNF-SEG-11, 29 | Concluída |
 | 06 | Login, sessão e logout | RF-NUC-03, 04 | Concluída |
 | 07 | Recuperação e alteração de senha | RF-NUC-05, 06 | Concluída |
-| 08 | Papéis, primeiro administrador e suspensão | RF-NUC-15 | A fazer |
-| 09 | Integração contínua e pull request da S2 | RNF-SEG-13, 31 | A fazer |
+| 08 | Papéis, primeiro administrador e suspensão | RF-NUC-15 | Movida para a S3 |
+| 09 | Integração contínua e pull request da S2 | RNF-SEG-13, 31 | Concluída; pull request aguardando merge |
 
 **Prioridade se a semana apertar:** 04, 05 e 06 são indispensáveis. 07 e 08 podem passar
 para a S3. A 09 fecha a semana com o que estiver pronto.
+
+## Índice — S3 · tarefas vindas da S2
+
+| Nº | Tarefa | Requisitos | Situação |
+|---|---|---|---|
+| 08 | Papéis, primeiro administrador e suspensão (`S2/08-papeis-admin.md`) | RF-NUC-15 | A fazer |
+
+A especificação continua em `docs/tarefas/S2/`. A partir da S3, nenhum código entra na
+`main` sem os jobs `api` e `web` do CI aprovados.
 
 ## Pendências registradas (não fazer agora)
 
