@@ -61,6 +61,15 @@ public class LimitadorDeLogin {
         devolverIp(ip);
     }
 
+    /**
+     * O dono da conta provou a posse do e-mail na recuperação de senha: zera as falhas e o
+     * bloqueio do identificador (ADR 0026). O contador por IP não muda, para que a
+     * recuperação não sirva para limpar a origem de quem estava errando.
+     */
+    public void liberarIdentificador(String identificador) {
+        porIdentificador.remove(chave(identificador));
+    }
+
     // As demais falhas do IP continuam contando: entrar na própria conta não pode zerar as
     // tentativas feitas contra as contas dos outros.
     private void devolverIp(String ip) {

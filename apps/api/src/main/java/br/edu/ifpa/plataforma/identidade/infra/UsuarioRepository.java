@@ -1,7 +1,10 @@
 package br.edu.ifpa.plataforma.identidade.infra;
 
+import br.edu.ifpa.plataforma.identidade.dominio.IdentificadorDeLogin;
 import br.edu.ifpa.plataforma.identidade.dominio.Usuario;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
@@ -22,6 +25,21 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
     Optional<Usuario> findByMatricula(String matricula);
 
     Optional<Usuario> findByEmail(String email);
+
+    /** Conta do que a pessoa digitou no login ou na recuperação, em qualquer status. */
+    default Optional<Usuario> buscarPorIdentificador(IdentificadorDeLogin identificador) {
+        return switch (identificador.tipo()) {
+            case MATRICULA -> findByMatricula(identificador.valor());
+            case EMAIL -> findByEmail(identificador.valor());
+            case INVALIDO -> Optional.empty();
+        };
+    }
+
+    // Bloqueia a linha da conta: dois pedidos de recuperação simultâneos não deixam dois
+    // links válidos, porque o segundo espera o primeiro e apaga o token dele.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from Usuario u where u.id = :id")
+    Optional<Usuario> buscarParaAlterar(UUID id);
 
     // Sem passar pela versão: dois logins simultâneos da mesma conta não podem falhar por
     // concorrência. Devolve 0 se a conta deixou de estar ativa.

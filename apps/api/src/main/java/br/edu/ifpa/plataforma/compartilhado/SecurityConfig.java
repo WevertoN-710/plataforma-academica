@@ -48,6 +48,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/cadastro/servidor").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/ativacao").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/recuperacao").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/recuperacao/confirmacao").permitAll()
                         .anyRequest().authenticated());
         return http.build();
     }

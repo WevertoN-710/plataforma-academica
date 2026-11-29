@@ -79,6 +79,11 @@ public class Usuario {
         return usuario;
     }
 
+    /** Recebe o hash já calculado; a política de senha é conferida antes, na aplicação. */
+    public void trocarSenha(String novoHash) {
+        this.senhaHash = novoHash;
+    }
+
     public UUID getId() {
         return id;
     }

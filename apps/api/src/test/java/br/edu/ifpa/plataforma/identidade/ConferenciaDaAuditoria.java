@@ -36,6 +36,8 @@ final class ConferenciaDaAuditoria {
                                         where position(c.token_hash in e::text) > 0
                                            or position(c.email in e::text) > 0
                                            or position(c.matricula in e::text) > 0)
+                            or exists (select 1 from identidade.token_verificacao t
+                                        where position(t.token_hash in e::text) > 0)
                         """)
                 .query().listOfRows();
         assertThat(vazamentos).isEmpty();

@@ -65,8 +65,9 @@ public class ConferirSenha {
         }
     }
 
-    // Senha que a política nunca aceitaria não é conferida, exista ou não a conta.
-    private static String senhaConferivel(String senha) {
+    // Senha que a política nunca aceitaria não é conferida, exista ou não a conta. Também
+    // usada na alteração de senha, que confere a senha atual.
+    static String senhaConferivel(String senha) {
         return senha == null || senha.length() > MAIOR_SENHA ? "" : senha;
     }
 
