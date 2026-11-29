@@ -10,7 +10,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Inspeciona tudo o que os testes de uma classe gravaram na trilha de auditoria. */
 final class ConferenciaDaAuditoria {
 
-    private static final List<String> DETALHES_PERMITIDOS = List.of("tipoConta=ALUNO", "tipoConta=SERVIDOR");
+    private static final List<String> DETALHES_PERMITIDOS = List.of("tipoConta=ALUNO", "tipoConta=SERVIDOR",
+            "motivo=CREDENCIAL", "motivo=BLOQUEIO");
 
     private ConferenciaDaAuditoria() {
     }

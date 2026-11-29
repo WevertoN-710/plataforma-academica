@@ -56,7 +56,7 @@ Ao receber "Execute docs/tarefas/<semana>/<arquivo>.md":
 | 03 | Cadastro de servidor | RF-NUC-02 | Concluída |
 | 04 | Simplificação da arquitetura | ADR 0025 | Concluída |
 | 05 | Auditoria básica | RF-NUC-17, RNF-SEG-11, 29 | Concluída |
-| 06 | Login, sessão e logout | RF-NUC-03, 04 | A fazer |
+| 06 | Login, sessão e logout | RF-NUC-03, 04 | Concluída |
 | 07 | Recuperação e alteração de senha | RF-NUC-05, 06 | A fazer |
 | 08 | Papéis, primeiro administrador e suspensão | RF-NUC-15 | A fazer |
 | 09 | Integração contínua e pull request da S2 | RNF-SEG-13, 31 | A fazer |

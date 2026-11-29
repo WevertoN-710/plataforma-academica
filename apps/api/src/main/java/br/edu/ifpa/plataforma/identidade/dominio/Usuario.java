@@ -44,6 +44,9 @@ public class Usuario {
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
 
+    @Column(name = "ultimo_acesso_em")
+    private Instant ultimoAcessoEm;
+
     @Version
     private long versao;
 
@@ -90,6 +93,10 @@ public class Usuario {
 
     public String getEmail() {
         return email;
+    }
+
+    public String getSenhaHash() {
+        return senhaHash;
     }
 
     public StatusConta getStatus() {

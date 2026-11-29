@@ -32,7 +32,27 @@ Módulos I (Cooperação científica) e II (Mentoria entre pares)
 
 &#x20;  cd apps/api
 
-&#x20;  ./mvnw spring-boot:run
+&#x20;  ./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"
+
+
+
+&#x20;  No ambiente local, use sempre o perfil dev: ele desliga o atributo Secure do cookie
+
+&#x20;  de sessão, porque o ambiente local usa HTTP. Nunca ative esse perfil em ambiente publicado.
+
+
+
+&#x20;  Pelo IntelliJ: menu de execução (ao lado do triângulo verde) > Edit Configurations >
+
+&#x20;  PlataformaApplication > campo Active profiles: dev. Se o campo não existir na sua edição,
+
+&#x20;  preencha Environment variables com SPRING\_PROFILES\_ACTIVE=dev.
+
+
+
+&#x20;  Com o jar já gerado:
+
+&#x20;  java -jar target/plataforma-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
 
 
 

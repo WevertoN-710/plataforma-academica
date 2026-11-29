@@ -11,13 +11,23 @@ spring:
     open-in-view: false
   session:
     jdbc:
-      initialize-schema: always
+      # As tabelas vêm da migração V4, e não da biblioteca.
+      initialize-schema: never
   mail:
     host: localhost
     port: 1025
   mvc:
     problemdetails:
       enabled: true
+
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        # Só o perfil dev desliga, porque o ambiente local usa HTTP.
+        secure: true
 
 plataforma:
   url-base-web: http://localhost:5173
