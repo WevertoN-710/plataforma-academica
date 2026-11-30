@@ -59,7 +59,7 @@ Ao receber "Execute docs/tarefas/<semana>/<arquivo>.md":
 | 06 | Login, sessão e logout | RF-NUC-03, 04 | Concluída |
 | 07 | Recuperação e alteração de senha | RF-NUC-05, 06 | Concluída |
 | 08 | Papéis, primeiro administrador e suspensão | RF-NUC-15 | Movida para a S3 |
-| 09 | Integração contínua e pull request da S2 | RNF-SEG-13, 31 | Concluída; pull request aguardando merge |
+| 09 | Integração contínua e pull request da S2 | RNF-SEG-13, 31 | Concluída |
 
 **Prioridade se a semana apertar:** 04, 05 e 06 são indispensáveis. 07 e 08 podem passar
 para a S3. A 09 fecha a semana com o que estiver pronto.
@@ -72,6 +72,13 @@ para a S3. A 09 fecha a semana com o que estiver pronto.
 
 A especificação continua em `docs/tarefas/S2/`. A partir da S3, nenhum código entra na
 `main` sem os jobs `api` e `web` do CI aprovados.
+
+## Índice — SIEPEX
+
+| Nº | Tarefa | Requisitos | Situação |
+|---|---|---|---|
+| 10 | Frontend: base e telas de autenticação (`SIEPEX/10-frontend-autenticacao.md`) | RF-NUC-01 a 06, RNF-SEG-07, 19, RNF-ACE-01 | Concluída |
+| 11 | Perfil e competências (`SIEPEX/11-perfil-competencias.md`) | RF-NUC-08, 09, RN-16, 18, RNF-SEG-24, 37 | A fazer |
 
 ## Pendências registradas (não fazer agora)
 
