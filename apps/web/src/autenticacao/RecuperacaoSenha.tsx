@@ -63,6 +63,7 @@ function PedidoDeLink({ linkRecusado }: { linkRecusado: boolean }) {
       <>
         <Aviso tipo="sucesso">{resposta}</Aviso>
         <p>O link vale por 30 minutos. Abra-o neste navegador para escolher a nova senha.</p>
+        <p>Se pedir outro link, só o mais recente vai funcionar.</p>
         <Link to="/entrar">Voltar para o login</Link>
       </>
     )

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
+import { StrictMode } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 import { Rotas } from '../App'
@@ -46,14 +47,16 @@ export function simularApi(rotas: Record<string, Responder>) {
 }
 
 /** Monta a aplicação inteira no endereço indicado, com cache novo. */
-export function renderizarEm(endereco: string) {
+/** @param opcoes.strictMode envolve a aplicação no `StrictMode`, como em `main.tsx` */
+export function renderizarEm(endereco: string, opcoes: { strictMode?: boolean } = {}) {
   window.history.replaceState(null, '', endereco)
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return render(
+  const aplicacao = (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Rotas />
       </BrowserRouter>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   )
+  return render(opcoes.strictMode ? <StrictMode>{aplicacao}</StrictMode> : aplicacao)
 }

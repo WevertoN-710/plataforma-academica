@@ -19,6 +19,7 @@ describe('recuperação de senha', () => {
     await usuario.click(screen.getByRole('button', { name: 'Enviar link' }))
 
     expect((await screen.findByRole('status')).textContent).toContain('Se houver uma conta ativa')
+    expect(screen.getByText('Se pedir outro link, só o mais recente vai funcionar.')).toBeTruthy()
     expect(chamadas[0].corpo).toEqual({ identificador: '202438305309' })
   })
 
@@ -53,6 +54,75 @@ describe('recuperação de senha', () => {
 
     expect(await screen.findByRole('button', { name: 'Redefinir senha' })).toBeTruthy()
     await waitFor(() => expect(window.location.hash).toBe(''))
+  })
+
+  describe('com o StrictMode, como em main.tsx', () => {
+    async function redefinir() {
+      const usuario = userEvent.setup()
+      await usuario.type(await screen.findByLabelText('Nova senha'), SENHA)
+      await usuario.type(screen.getByLabelText('Confirme a nova senha'), SENHA)
+      await usuario.click(screen.getByRole('button', { name: 'Redefinir senha' }))
+    }
+
+    it('link aberto em aba nova lê o token uma vez e o envia', async () => {
+      document.cookie = 'XSRF-TOKEN=x; path=/'
+      const chamadas = simularApi({
+        'GET /api/v1/me': () => resposta(401),
+        'POST /api/v1/auth/recuperacao/confirmacao': () => resposta(204),
+      })
+      renderizarEm('/recuperar-senha#token=token-da-aba-nova', { strictMode: true })
+
+      expect(window.location.hash).toBe('')
+      await redefinir()
+
+      expect((await screen.findByRole('status')).textContent).toContain('Senha redefinida')
+      expect(chamadas.filter((c) => c.metodo === 'POST').map((c) => c.corpo)).toEqual([
+        { token: 'token-da-aba-nova', novaSenha: SENHA },
+      ])
+    })
+
+    it('link aberto na mesma aba que fez o pedido (só o fragmento muda) redefine a senha', async () => {
+      document.cookie = 'XSRF-TOKEN=x; path=/'
+      const chamadas = simularApi({
+        'GET /api/v1/me': () => resposta(401),
+        'POST /api/v1/auth/recuperacao': () => resposta(202, { mensagem: 'Se houver uma conta ativa…' }),
+        'POST /api/v1/auth/recuperacao/confirmacao': () => resposta(204),
+      })
+      renderizarEm('/recuperar-senha', { strictMode: true })
+      const usuario = userEvent.setup()
+      await usuario.type(screen.getByLabelText('Matrícula ou e-mail institucional'), '202438305309')
+      await usuario.click(screen.getByRole('button', { name: 'Enviar link' }))
+      await screen.findByText(/O link vale por 30 minutos/)
+
+      window.location.hash = '#token=token-da-mesma-aba'
+
+      await redefinir()
+      expect((await screen.findByRole('status')).textContent).toContain('Senha redefinida')
+      expect(window.location.hash).toBe('')
+      expect(chamadas.find((c) => c.url.endsWith('/confirmacao'))?.corpo).toEqual({
+        token: 'token-da-mesma-aba',
+        novaSenha: SENHA,
+      })
+    })
+
+    it('um link mais novo aberto por cima do anterior substitui o token', async () => {
+      document.cookie = 'XSRF-TOKEN=x; path=/'
+      const chamadas = simularApi({
+        'GET /api/v1/me': () => resposta(401),
+        'POST /api/v1/auth/recuperacao/confirmacao': () => resposta(204),
+      })
+      renderizarEm('/recuperar-senha#token=link-anterior', { strictMode: true })
+      await screen.findByLabelText('Nova senha')
+
+      window.location.hash = '#token=link-mais-novo'
+      await waitFor(() => expect(window.location.hash).toBe(''))
+
+      await redefinir()
+      await screen.findByRole('status')
+      expect(chamadas.filter((c) => c.metodo === 'POST').map((c) => c.corpo)).toEqual([
+        { token: 'link-mais-novo', novaSenha: SENHA },
+      ])
+    })
   })
 
   it('400 avisa que o link expirou e volta a oferecer o pedido de novo link', async () => {
