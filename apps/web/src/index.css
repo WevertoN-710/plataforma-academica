@@ -346,11 +346,30 @@ a:hover {
 }
 
 /* Avisos */
+/* Avisos: cor, borda e um símbolo por tipo (decorativo; o texto diz o que aconteceu). */
 .aviso {
+  position: relative;
   margin-bottom: var(--esp-4);
-  padding: var(--esp-3) var(--esp-4);
+  padding: var(--esp-3) var(--esp-4) var(--esp-3) var(--esp-10);
   border-radius: var(--raio-md);
   border-left: 5px solid;
+  font-weight: var(--peso-medio);
+}
+
+.aviso::before {
+  position: absolute;
+  left: var(--esp-3);
+  top: var(--esp-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--esp-5);
+  height: var(--esp-5);
+  border-radius: var(--raio-pilula);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-titulo);
+  line-height: 1;
+  color: var(--cor-sobre-principal);
 }
 
 .aviso-erro {
@@ -359,11 +378,28 @@ a:hover {
   color: var(--erro-forte);
 }
 
+.aviso-erro::before {
+  content: '!' / '';
+  background: var(--erro-forte);
+}
+
 .aviso-sucesso,
 .aviso-info {
   background: var(--cor-principal-suave);
   border-color: var(--cor-principal);
   color: var(--cor-principal-forte);
+}
+
+.aviso-sucesso::before {
+  content: '✓' / '';
+  background: var(--cor-principal);
+}
+
+.aviso-info::before {
+  content: 'i' / '';
+  background: var(--cor-principal);
+  font-family: Georgia, serif;
+  font-style: italic;
 }
 
 /* Abas do cadastro */
@@ -568,12 +604,64 @@ h2 {
 }
 
 .etiqueta-remover:hover {
-  background: var(--verde-200);
+  background: var(--erro-fundo);
+  color: var(--erro-forte);
 }
 
 /* Busca de competências com sugestões */
 .seletor .campo-dica {
   margin: 0 0 var(--esp-2);
+}
+
+/* Competências: bloco separado do resto do formulário, com o contador "x de N" em destaque. */
+.seletor {
+  margin-top: var(--esp-6);
+  padding-top: var(--esp-5);
+  border-top: 1px solid var(--borda-suave);
+}
+
+.seletor-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2) var(--esp-4);
+  margin-bottom: var(--esp-3);
+}
+
+.seletor-cabecalho label {
+  margin: 0;
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-forte);
+}
+
+.contador-competencias {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--peso-forte);
+  color: var(--cor-principal-forte);
+  white-space: nowrap;
+}
+
+.medidor-contador {
+  flex: none;
+  width: 5rem;
+}
+
+.contador-no-limite {
+  color: var(--alerta);
+}
+
+.contador-no-limite .medidor-preenchido {
+  background: var(--alerta);
+}
+
+.seletor .etiquetas .etiqueta {
+  background: var(--superficie-destaque);
+  padding-right: var(--esp-2);
 }
 
 .seletor-busca {

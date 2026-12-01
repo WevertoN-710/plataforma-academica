@@ -98,10 +98,22 @@ export function SeletorDeCompetencias({
 
   return (
     <div className="campo seletor">
-      <label htmlFor={`${id}-busca`}>{rotulo}</label>
-      <p id={idDoContador} className="campo-dica" aria-live="polite">
-        {selecionadas.length} de {limite}
-      </p>
+      <div className="seletor-cabecalho">
+        <label htmlFor={`${id}-busca`}>{rotulo}</label>
+        <p
+          id={idDoContador}
+          className={noLimite ? 'contador-competencias contador-no-limite' : 'contador-competencias'}
+          aria-live="polite"
+        >
+          <span className="medidor medidor-contador" aria-hidden="true">
+            <span
+              className="medidor-preenchido"
+              style={{ width: `${Math.min(100, (selecionadas.length / limite) * 100)}%` }}
+            />
+          </span>
+          {selecionadas.length} de {limite}
+        </p>
+      </div>
 
       {selecionadas.length > 0 && (
         <ul className="etiquetas" aria-label={`${rotulo} escolhidas`}>
