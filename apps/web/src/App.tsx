@@ -4,6 +4,8 @@ import { Ativacao } from './autenticacao/Ativacao'
 import { Cadastro } from './autenticacao/Cadastro'
 import { Login } from './autenticacao/Login'
 import { RecuperacaoSenha } from './autenticacao/RecuperacaoSenha'
+import { EditarPerfil } from './perfil/EditarPerfil'
+import { PerfilPublico } from './perfil/PerfilPublico'
 import { RotaProtegida } from './shared/sessao/RotaProtegida'
 import { Layout } from './shared/ui/Layout'
 import { useTitulo } from './shared/ui/titulo'
@@ -18,6 +20,22 @@ export function Rotas() {
           element={
             <RotaProtegida>
               <AreaLogada />
+            </RotaProtegida>
+          }
+        />
+        <Route
+          path="perfil"
+          element={
+            <RotaProtegida>
+              <EditarPerfil />
+            </RotaProtegida>
+          }
+        />
+        <Route
+          path="perfis/:id"
+          element={
+            <RotaProtegida>
+              <PerfilPublico />
             </RotaProtegida>
           }
         />

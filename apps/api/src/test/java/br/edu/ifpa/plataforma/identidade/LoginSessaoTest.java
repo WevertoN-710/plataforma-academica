@@ -122,7 +122,8 @@ class LoginSessaoTest {
                 Map.entry("id", aluno.id().toString()),
                 Map.entry("tipoConta", "ALUNO"),
                 Map.entry("papeis", List.of()),
-                Map.entry("matricula", aluno.matricula()));
+                Map.entry("matricula", aluno.matricula()),
+                Map.entry("perfilCompleto", false));
     }
 
     @Test
@@ -143,7 +144,8 @@ class LoginSessaoTest {
                 Map.entry("id", servidor.id().toString()),
                 Map.entry("tipoConta", "SERVIDOR"),
                 Map.entry("papeis", List.of("SERVIDOR", "ADMIN")),
-                Map.entry("email", servidor.email()));
+                Map.entry("email", servidor.email()),
+                Map.entry("perfilCompleto", false));
     }
 
     @Test
@@ -478,12 +480,13 @@ class LoginSessaoTest {
         Conta servidor = novoServidor();
 
         assertThat(json(me(sessaoDe(login(aluno.matricula(), SENHA)))).keySet())
-                .containsExactlyInAnyOrder("id", "tipoConta", "papeis", "matricula");
+                .containsExactlyInAnyOrder("id", "tipoConta", "papeis", "matricula", "perfilCompleto");
         assertThat(json(me(sessaoDe(login(servidor.email(), SENHA))))).containsOnly(
                 Map.entry("id", servidor.id().toString()),
                 Map.entry("tipoConta", "SERVIDOR"),
                 Map.entry("papeis", List.of("SERVIDOR")),
-                Map.entry("email", servidor.email()));
+                Map.entry("email", servidor.email()),
+                Map.entry("perfilCompleto", false));
     }
 
     @Test

@@ -73,6 +73,19 @@ sem criar ciclos e sem puxar dependências para dentro de `compartilhado`.
   porque precisaria depender de `identidade` e criaria um ciclo.
 - Os dois nascem apenas quando forem construídos.
 
+### 5. Inversão de dependência para consultas de baixo para cima
+
+Quando um módulo de baixo precisar de uma informação que pertence a um módulo de cima,
+ele **declara uma interface no próprio pacote raiz** (sua API pública), e o módulo de cima
+a implementa. Assim a dependência continua indo só de cima para baixo e não surge ciclo.
+
+- Exemplo (tarefa 11): o `GET /me`, em `identidade`, informa se o perfil está completo.
+  `identidade` declara `CompletudeDoPerfil` no pacote raiz; `perfil` a implementa
+  (`CompletudeDoPerfilPorCadastro`). `perfil` depende de `identidade`, e `identidade`
+  continua dependendo só de `compartilhado`.
+- A interface expõe só o necessário (um booleano, um resumo), nunca entidades.
+- O `ModulithTest` continua conferindo que não há ciclos.
+
 ## O que não muda
 
 - O `ModulithTest` continua verificando as fronteiras entre os módulos e passa a

@@ -2,11 +2,20 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ehErroDaApi, formatarEspera } from '../shared/api/cliente'
-import { entrar } from '../shared/api/identidade'
+import { entrar, type Conta } from '../shared/api/identidade'
 import { CHAVE_DA_CONTA, useConta } from '../shared/sessao/sessao'
 import { Aviso } from '../shared/ui/Aviso'
 import { Campo } from '../shared/ui/Campo'
 import { useTitulo } from '../shared/ui/titulo'
+
+const AVISO_DE_PERFIL_INCOMPLETO = 'Complete seu perfil para receber sugestões.'
+
+// Sem perfil, a pessoa vai primeiro completá-lo: é ele que alimenta as sugestões.
+function destinoDepoisDoLogin(conta: Conta) {
+  return conta.perfilCompleto
+    ? { caminho: '/', estado: undefined }
+    : { caminho: '/perfil', estado: { aviso: AVISO_DE_PERFIL_INCOMPLETO } }
+}
 
 export function Login() {
   useTitulo('Entrar')
@@ -22,7 +31,8 @@ export function Login() {
   const aviso = (location.state as { aviso?: string } | null)?.aviso
 
   if (conta.data) {
-    return <Navigate to="/" replace />
+    const destino = destinoDepoisDoLogin(conta.data)
+    return <Navigate to={destino.caminho} state={destino.estado} replace />
   }
 
   async function aoEnviar(evento: FormEvent) {
@@ -32,7 +42,8 @@ export function Login() {
     try {
       const contaDaSessao = await entrar(identificador.trim(), senha)
       queryClient.setQueryData(CHAVE_DA_CONTA, contaDaSessao)
-      navigate('/', { replace: true })
+      const destino = destinoDepoisDoLogin(contaDaSessao)
+      navigate(destino.caminho, { replace: true, state: destino.estado })
     } catch (falha) {
       setSenha('')
       if (ehErroDaApi(falha, 429) && falha.esperaEmSegundos !== null) {

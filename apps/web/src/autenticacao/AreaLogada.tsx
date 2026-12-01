@@ -1,5 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useMeuPerfil } from '../perfil/consultas'
+import { ListaDeCompetencias, NomeDoCurso } from '../perfil/PerfilPublico'
 import { ehErroDaApi } from '../shared/api/cliente'
 import { encerrarTodasAsSessoes, sair, type Conta, type Papel } from '../shared/api/identidade'
 import { useConta } from '../shared/sessao/sessao'
@@ -20,9 +23,38 @@ export function AreaLogada() {
   return (
     <section className="cartao">
       <h1>Minha conta</h1>
+      <ResumoDoPerfil />
       <DadosDaConta conta={conta} />
       <Saida />
     </section>
+  )
+}
+
+function ResumoDoPerfil() {
+  const perfil = useMeuPerfil()
+  if (perfil.isPending) {
+    return <p role="status">Carregando o perfil…</p>
+  }
+  if (perfil.isError) {
+    return <Aviso tipo="erro">{perfil.error.message}</Aviso>
+  }
+  if (perfil.data === null) {
+    return (
+      <div className="resumo-perfil">
+        <Aviso tipo="info">Complete seu perfil para receber sugestões.</Aviso>
+        <Link to="/perfil" className="botao botao-principal">
+          Completar perfil
+        </Link>
+      </div>
+    )
+  }
+  return (
+    <div className="resumo-perfil">
+      <h2 className="quebra-longa">{perfil.data.nomeExibicao}</h2>
+      <NomeDoCurso curso={perfil.data.curso} />
+      <ListaDeCompetencias competencias={perfil.data.competencias} />
+      <Link to="/perfil">Editar perfil</Link>
+    </div>
   )
 }
 

@@ -10,6 +10,8 @@ export interface Conta {
   papeis: Papel[]
   matricula?: string
   email?: string
+  /** Falso enquanto a pessoa não criou o perfil. */
+  perfilCompleto: boolean
 }
 
 interface Mensagem {

@@ -50,7 +50,7 @@ describe('login', () => {
     const chamadas = simularApi({
       'GET /api/v1/me': () => resposta(401),
       'POST /api/v1/auth/login': () =>
-        resposta(200, { id: '1', tipoConta: 'ALUNO', papeis: [], matricula: '202438305309' }),
+        resposta(200, { id: '1', tipoConta: 'ALUNO', papeis: [], matricula: '202438305309', perfilCompleto: true }),
     })
     renderizarEm('/entrar')
 
@@ -62,5 +62,23 @@ describe('login', () => {
       identificador: '202438305309',
       senha: 'uma frase longa e boa',
     })
+  })
+
+  it('perfil incompleto leva a /perfil com o aviso', async () => {
+    document.cookie = 'XSRF-TOKEN=x; path=/'
+    simularApi({
+      'GET /api/v1/me': () => resposta(401),
+      'POST /api/v1/auth/login': () =>
+        resposta(200, { id: '1', tipoConta: 'ALUNO', papeis: [], matricula: '202438305309', perfilCompleto: false }),
+      'GET /api/v1/me/perfil': () => resposta(404),
+      'GET /api/v1/cursos': () => resposta(200, []),
+    })
+    renderizarEm('/entrar')
+
+    await entrarCom('202438305309', 'uma frase longa e boa')
+
+    expect(await screen.findByRole('heading', { name: 'Meu perfil' })).toBeTruthy()
+    expect(window.location.pathname).toBe('/perfil')
+    expect(await screen.findByText('Complete seu perfil para receber sugestões.')).toBeTruthy()
   })
 })

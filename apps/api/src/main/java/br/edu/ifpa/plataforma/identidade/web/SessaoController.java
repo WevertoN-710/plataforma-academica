@@ -1,5 +1,6 @@
 package br.edu.ifpa.plataforma.identidade.web;
 
+import br.edu.ifpa.plataforma.identidade.CompletudeDoPerfil;
 import br.edu.ifpa.plataforma.identidade.aplicacao.ConcluirLogin;
 import br.edu.ifpa.plataforma.identidade.aplicacao.ConferirSenha;
 import br.edu.ifpa.plataforma.identidade.aplicacao.ContaAtiva;
@@ -34,14 +35,16 @@ class SessaoController {
     private final ConcluirLogin concluirLogin;
     private final EncerrarSessoes encerrarSessoes;
     private final AberturaDeSessao abertura;
+    private final CompletudeDoPerfil completude;
     private final SecurityContextLogoutHandler encerramentoDaAtual = new SecurityContextLogoutHandler();
 
     SessaoController(ConferirSenha conferirSenha, ConcluirLogin concluirLogin, EncerrarSessoes encerrarSessoes,
-                     AberturaDeSessao abertura) {
+                     AberturaDeSessao abertura, CompletudeDoPerfil completude) {
         this.conferirSenha = conferirSenha;
         this.concluirLogin = concluirLogin;
         this.encerrarSessoes = encerrarSessoes;
         this.abertura = abertura;
+        this.completude = completude;
     }
 
     @PostMapping("/login")
@@ -50,7 +53,7 @@ class SessaoController {
         // O segundo fator (S3) entra aqui: sem ele, o login não é concluído e não há sessão.
         ContaAtiva conta = concluirLogin.executar(usuarioId, request.getRemoteAddr());
         abertura.abrir(conta, request, response);
-        return MeResponse.de(conta);
+        return MeResponse.de(conta, completude.perfilCompleto(conta.id()));
     }
 
     @PostMapping("/logout")
