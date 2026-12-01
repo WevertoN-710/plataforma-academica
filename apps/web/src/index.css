@@ -332,6 +332,25 @@ a:hover {
   max-width: 40rem;
 }
 
+/* Cartão de apoio, abaixo do assunto principal da página. */
+.cartao-secundario {
+  box-shadow: none;
+}
+
+.cartao-secundario > h2 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+
+/* Cartões um abaixo do outro, centralizados. */
+.pilha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+}
+
 h2 {
   margin: 1.25rem 0 0.75rem;
   font-size: 1.2rem;
@@ -387,8 +406,10 @@ h2 {
   border-bottom: 1px solid var(--borda-suave);
 }
 
-.resumo-perfil h2 {
-  margin-top: 0;
+.resumo-perfil .nome-no-resumo {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+  line-height: 1.3;
 }
 
 /* Etiquetas de competência */
@@ -617,6 +638,26 @@ h2 {
 .projeto-meta {
   margin: 0 0 0.5rem;
   color: var(--texto-suave);
+}
+
+.compatibilidade {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--verde);
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.cartao-sugestao h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+.convite-competencias {
+  margin-bottom: 1rem;
 }
 
 .etiqueta-em-comum {

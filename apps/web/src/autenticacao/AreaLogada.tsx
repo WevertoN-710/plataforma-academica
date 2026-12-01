@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useMeuPerfil } from '../perfil/consultas'
 import { ListaDeCompetencias, NomeDoCurso } from '../perfil/PerfilPublico'
+import { Sugestoes } from '../projetos/Sugestoes'
 import { encerrarTodasAsSessoes, type Conta, type Papel } from '../shared/api/identidade'
 import { useSaida } from '../shared/sessao/saida'
 import { useConta } from '../shared/sessao/sessao'
@@ -14,21 +15,28 @@ const NOMES_DOS_PAPEIS: Record<Papel, string> = {
 }
 
 export function AreaLogada() {
-  useTitulo('Minha conta')
   const { data: conta } = useConta()
+  const aluno = conta?.tipoConta === 'ALUNO'
+  useTitulo(aluno ? 'Início' : 'Minha conta')
   // Só aparece dentro da RotaProtegida, que já garantiu a conta.
   if (!conta) return null
+  // Aluno: as sugestões são o assunto da página (h1) e a conta vira um cartão secundário (h2).
+  const Titulo = aluno ? 'h2' : 'h1'
   return (
-    <section className="cartao">
-      <h1>Minha conta</h1>
-      <ResumoDoPerfil />
-      <DadosDaConta conta={conta} />
-      <Saida />
-    </section>
+    <div className="pilha">
+      {aluno && <Sugestoes />}
+      <section className={aluno ? 'cartao cartao-secundario' : 'cartao'} aria-labelledby="titulo-conta">
+        <Titulo id="titulo-conta">Minha conta</Titulo>
+        <ResumoDoPerfil nivel={aluno ? 3 : 2} />
+        <DadosDaConta conta={conta} />
+        <Saida />
+      </section>
+    </div>
   )
 }
 
-function ResumoDoPerfil() {
+function ResumoDoPerfil({ nivel }: { nivel: 2 | 3 }) {
+  const Nome = nivel === 2 ? 'h2' : 'h3'
   const perfil = useMeuPerfil()
   if (perfil.isPending) {
     return <p role="status">Carregando o perfil…</p>
@@ -48,7 +56,7 @@ function ResumoDoPerfil() {
   }
   return (
     <div className="resumo-perfil">
-      <h2 className="quebra-longa">{perfil.data.nomeExibicao}</h2>
+      <Nome className="quebra-longa nome-no-resumo">{perfil.data.nomeExibicao}</Nome>
       <NomeDoCurso curso={perfil.data.curso} />
       <ListaDeCompetencias competencias={perfil.data.competencias} />
       <Link to="/perfil">Editar perfil</Link>

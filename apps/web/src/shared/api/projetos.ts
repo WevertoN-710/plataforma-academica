@@ -199,3 +199,30 @@ export function formatarData(data: string) {
   const [ano, mes, dia] = data.split('-')
   return `${dia}/${mes}/${ano}`
 }
+
+export type TipoOportunidade = 'PESQUISA'
+
+export interface Sugestao {
+  id: string
+  tipo: TipoOportunidade
+  titulo: string
+  descricao: string
+  vagas: number
+  vagasRestantes: number
+  inscricoesAte: string | null
+  criadoEm: string
+  /** Coeficiente de Jaccard em %, arredondado; 0 quando o perfil não tem competências. */
+  percentual: number
+  competencias: Competencia[]
+  competenciasEmComum: Competencia[]
+}
+
+export interface Feed {
+  /** Perfil sem competências: os itens vêm só por ordem de publicação. */
+  semCompetencias: boolean
+  itens: Sugestao[]
+}
+
+export function buscarFeed() {
+  return requisitar<Feed>('/api/v1/feed')
+}
