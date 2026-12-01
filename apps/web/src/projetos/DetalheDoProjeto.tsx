@@ -18,7 +18,7 @@ import { AreaDeTexto } from '../shared/ui/AreaDeTexto'
 import { Aviso } from '../shared/ui/Aviso'
 import { useTitulo } from '../shared/ui/titulo'
 import { CompetenciasDoProjeto, Situacao, SituacaoDoProjeto } from './componentes'
-import { textoDasVagas } from './formatos'
+import { iniciais, textoDasVagas } from './formatos'
 
 export function DetalheDoProjeto() {
   const { id = '' } = useParams()
@@ -228,18 +228,6 @@ function AcoesDoAutor({ projeto }: { projeto: ProjetoDetalhado }) {
       )}
     </div>
   )
-}
-
-/** Até duas iniciais do nome, para o avatar decorativo da equipe. */
-function iniciais(nome: string | null) {
-  if (!nome) return '?'
-  const partes = nome
-    .replace(/^(Profa?\.|Prof\.)\s+/i, '')
-    .split(/\s+/)
-    .filter(Boolean)
-  const primeira = partes[0]?.[0] ?? ''
-  const ultima = partes.length > 1 ? partes[partes.length - 1][0] : ''
-  return (primeira + ultima).toUpperCase() || '?'
 }
 
 /** Só para participantes, com o contato institucional de cada um (RN-15). */
