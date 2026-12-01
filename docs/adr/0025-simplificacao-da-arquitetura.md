@@ -86,6 +86,18 @@ a implementa. Assim a dependência continua indo só de cima para baixo e não s
 - A interface expõe só o necessário (um booleano, um resumo), nunca entidades.
 - O `ModulithTest` continua conferindo que não há ciclos.
 
+### 6. Dados de contato na API pública
+
+`identidade` expõe `Contas.emailInstitucional(usuarioId)` (tarefa 12a) para que a equipe
+de uma oportunidade veja o e-mail dos colegas (RN-15). Como qualquer módulo de cima pode
+chamar a API pública, a regra fica explícita:
+
+- O método **só pode ser usado depois de verificar que quem pede tem direito ao contato**.
+  Hoje o único uso é a consulta de equipe (`ConsultarEquipe`, em `oportunidades`), que
+  responde 404 a quem não participa da oportunidade antes de buscar qualquer e-mail.
+- **Qualquer novo uso exige revisão** antes de entrar no código.
+- O mesmo vale para qualquer outro dado de contato que venha a ser exposto.
+
 ## O que não muda
 
 - O `ModulithTest` continua verificando as fronteiras entre os módulos e passa a

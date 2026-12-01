@@ -1,10 +1,8 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMeuPerfil } from '../perfil/consultas'
 import { ListaDeCompetencias, NomeDoCurso } from '../perfil/PerfilPublico'
-import { ehErroDaApi } from '../shared/api/cliente'
-import { encerrarTodasAsSessoes, sair, type Conta, type Papel } from '../shared/api/identidade'
+import { encerrarTodasAsSessoes, type Conta, type Papel } from '../shared/api/identidade'
+import { useSaida } from '../shared/sessao/saida'
 import { useConta } from '../shared/sessao/sessao'
 import { Aviso } from '../shared/ui/Aviso'
 import { useTitulo } from '../shared/ui/titulo'
@@ -83,34 +81,11 @@ function DadosDaConta({ conta }: { conta: Conta }) {
 }
 
 function Saida() {
-  const queryClient = useQueryClient()
-  const [enviando, setEnviando] = useState(false)
-  const [erro, setErro] = useState<string | null>(null)
-
-  async function encerrar(acao: () => Promise<void>) {
-    setErro(null)
-    setEnviando(true)
-    try {
-      await acao()
-    } catch (falha) {
-      // 401: a sessão já tinha acabado, e o resultado é o mesmo de sair.
-      if (!ehErroDaApi(falha, 401)) {
-        setErro(ehErroDaApi(falha) ? falha.message : 'Não foi possível sair.')
-        setEnviando(false)
-        return
-      }
-    }
-    // Nada da conta fica na memória da página: o cache inteiro sai, e a página recarrega.
-    queryClient.clear()
-    window.location.reload()
-  }
+  const { encerrar, enviando, erro } = useSaida()
 
   return (
     <div className="acoes">
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
-      <button type="button" className="botao botao-principal" disabled={enviando} onClick={() => encerrar(sair)}>
-        Sair
-      </button>
       <button
         type="button"
         className="botao botao-secundario"
@@ -121,7 +96,8 @@ function Saida() {
         Encerrar todas as sessões
       </button>
       <p id="explicacao-encerrar-todas" className="campo-dica">
-        Sai deste e de todos os outros aparelhos em que a sua conta estiver aberta.
+        Sai deste e de todos os outros aparelhos em que a sua conta estiver aberta. Para sair só deste,
+        use Sair, no alto da página.
       </p>
     </div>
   )
