@@ -17,7 +17,7 @@ import { useConta } from '../shared/sessao/sessao'
 import { AreaDeTexto } from '../shared/ui/AreaDeTexto'
 import { Aviso } from '../shared/ui/Aviso'
 import { useTitulo } from '../shared/ui/titulo'
-import { CompetenciasDoProjeto, Situacao } from './componentes'
+import { CompetenciasDoProjeto, Situacao, SituacaoDoProjeto } from './componentes'
 import { textoDasVagas } from './formatos'
 
 export function DetalheDoProjeto() {
@@ -36,7 +36,9 @@ export function DetalheDoProjeto() {
         </>
       )}
       {projeto.data && <Detalhe projeto={projeto.data} />}
-      <Link to="/projetos">Ver todos os projetos</Link>
+      <Link to="/projetos" className="link-voltar">
+        Ver todos os projetos
+      </Link>
     </section>
   )
 }
@@ -49,12 +51,25 @@ function Detalhe({ projeto }: { projeto: ProjetoDetalhado }) {
 
   return (
     <>
-      <h1 className="quebra-longa">{projeto.titulo}</h1>
-      <p className="projeto-meta">
-        {NOMES_DAS_MODALIDADES[projeto.modalidade]} · {projeto.area}
-        {projeto.status === 'ENCERRADA' && ' · Inscrições encerradas'}
+      <p className="sobretitulo">
+        <span>{NOMES_DAS_MODALIDADES[projeto.modalidade]}</span>
+        <span aria-hidden="true"> · </span>
+        <span>{projeto.area}</span>
+        {projeto.status === 'ENCERRADA' && <span className="so-leitor"> · Inscrições encerradas</span>}
       </p>
-      <dl className="dados">
+      <h1 className="quebra-longa">{projeto.titulo}</h1>
+      <SituacaoDoProjeto encerrado={projeto.status === 'ENCERRADA'} vagasRestantes={projeto.vagasRestantes} />
+      <dl className="dados dados-grade">
+        <div className="dado-destaque">
+          <dt>Vagas</dt>
+          <dd className="numero">{textoDasVagas(projeto.vagasRestantes, projeto.vagas)}</dd>
+        </div>
+        {projeto.inscricoesAte && (
+          <div>
+            <dt>Inscrições até</dt>
+            <dd className="numero">{formatarData(projeto.inscricoesAte)}</dd>
+          </div>
+        )}
         <div>
           <dt>Publicado por</dt>
           <dd className="quebra-longa">
@@ -67,26 +82,23 @@ function Detalhe({ projeto }: { projeto: ProjetoDetalhado }) {
             <dd className="quebra-longa">{projeto.orientadorNome}</dd>
           </div>
         )}
-        <div>
-          <dt>Vagas</dt>
-          <dd>{textoDasVagas(projeto.vagasRestantes, projeto.vagas)}</dd>
-        </div>
-        {projeto.inscricoesAte && (
-          <div>
-            <dt>Inscrições até</dt>
-            <dd>{formatarData(projeto.inscricoesAte)}</dd>
-          </div>
-        )}
       </dl>
       <p className="texto-livre">{projeto.descricao}</p>
 
       <h2>Competências exigidas</h2>
       {aluno && (
-        <p className="campo-dica">
-          {comuns === 0
-            ? 'Você ainda não tem nenhuma das competências exigidas no seu perfil.'
-            : `Você tem ${comuns} de ${exigidas} competências exigidas.`}
-        </p>
+        <div className="resumo-compatibilidade">
+          <p>
+            {comuns === 0
+              ? 'Você ainda não tem nenhuma das competências exigidas no seu perfil.'
+              : `Você tem ${comuns} de ${exigidas} competências exigidas.`}
+          </p>
+          {exigidas > 0 && (
+            <span className="medidor" aria-hidden="true">
+              <span className="medidor-preenchido" style={{ width: `${(comuns / exigidas) * 100}%` }} />
+            </span>
+          )}
+        </div>
       )}
       <CompetenciasDoProjeto competencias={projeto.competencias} emComum={projeto.competenciasEmComum} />
 
@@ -154,7 +166,7 @@ function Solicitar({ projeto }: { projeto: ProjetoDetalhado }) {
     )
   }
   return (
-    <form className="bloco" onSubmit={aoEnviar} noValidate>
+    <form className="bloco bloco-destaque" onSubmit={aoEnviar} noValidate>
       <h2>Quer participar?</h2>
       {solicitacao && (
         <p>
@@ -218,6 +230,18 @@ function AcoesDoAutor({ projeto }: { projeto: ProjetoDetalhado }) {
   )
 }
 
+/** Até duas iniciais do nome, para o avatar decorativo da equipe. */
+function iniciais(nome: string | null) {
+  if (!nome) return '?'
+  const partes = nome
+    .replace(/^(Profa?\.|Prof\.)\s+/i, '')
+    .split(/\s+/)
+    .filter(Boolean)
+  const primeira = partes[0]?.[0] ?? ''
+  const ultima = partes.length > 1 ? partes[partes.length - 1][0] : ''
+  return (primeira + ultima).toUpperCase() || '?'
+}
+
 /** Só para participantes, com o contato institucional de cada um (RN-15). */
 function Equipe({ projetoId }: { projetoId: string }) {
   const equipe = useQuery({ queryKey: ['equipe', projetoId], queryFn: () => buscarEquipe(projetoId) })
@@ -227,19 +251,23 @@ function Equipe({ projetoId }: { projetoId: string }) {
       {equipe.isPending && <p role="status">Carregando a equipe…</p>}
       {equipe.isError && <Aviso tipo="erro">{equipe.error.message}</Aviso>}
       {equipe.data && (
-        <ul className="lista-simples" aria-label="Equipe">
+        <ul className="lista-equipe" aria-label="Equipe">
           {equipe.data.map((membro) => (
-            <li key={membro.usuarioId}>
-              <strong className="quebra-longa">{membro.nomeExibicao ?? 'Sem perfil'}</strong>
-              {membro.papel === 'AUTOR' ? ' · Responsável' : ' · Membro'}
-              {membro.email && (
-                <>
-                  <br />
-                  <a className="quebra-longa" href={`mailto:${membro.email}`}>
+            <li key={membro.usuarioId} className="membro">
+              <span className="membro-iniciais" aria-hidden="true">
+                {iniciais(membro.nomeExibicao)}
+              </span>
+              <span className="membro-dados">
+                <strong className="quebra-longa">{membro.nomeExibicao ?? 'Sem perfil'}</strong>
+                <span className={membro.papel === 'AUTOR' ? 'membro-papel membro-papel-autor' : 'membro-papel'}>
+                  {membro.papel === 'AUTOR' ? ' · Responsável' : ' · Membro'}
+                </span>
+                {membro.email && (
+                  <a className="quebra-longa membro-email" href={`mailto:${membro.email}`}>
                     {membro.email}
                   </a>
-                </>
-              )}
+                )}
+              </span>
             </li>
           ))}
         </ul>

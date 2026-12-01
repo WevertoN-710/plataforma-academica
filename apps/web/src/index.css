@@ -872,6 +872,149 @@ h2 {
   border-radius: var(--raio-pilula);
 }
 
+/* Detalhe do projeto */
+.sobretitulo {
+  margin: 0 0 var(--esp-2);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-forte);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-principal-forte);
+}
+
+h1 + .situacao {
+  margin: calc(-1 * var(--esp-2)) 0 var(--esp-4);
+}
+
+/* Dados principais como blocos lado a lado; quebram para uma coluna no celular. */
+.dados-grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--esp-3);
+}
+
+@media (min-width: 480px) {
+  .dados-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Com número ímpar de blocos, o último ocupa a linha inteira. */
+  .dados-grade > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.dados-grade > div {
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--fundo);
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-md);
+}
+
+.dados-grade dt {
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-forte);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dados-grade .dado-destaque {
+  background: var(--superficie-destaque);
+  border-color: var(--verde-200);
+  border-left: 4px solid var(--marca-verde);
+}
+
+.dados-grade .dado-destaque dd {
+  font-size: var(--texto-lg);
+  color: var(--cor-principal-forte);
+}
+
+.resumo-compatibilidade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+  margin-bottom: var(--esp-3);
+}
+
+.resumo-compatibilidade p {
+  margin: 0;
+  font-weight: var(--peso-medio);
+  color: var(--cor-principal-forte);
+}
+
+/* Bloco de ação em destaque (ex.: "Quer participar?") */
+.bloco-destaque {
+  padding: var(--esp-5);
+  background: var(--superficie-destaque);
+  border: 1px solid var(--verde-200);
+  border-radius: var(--raio-lg);
+}
+
+.bloco-destaque > h2 {
+  margin-top: 0;
+}
+
+/* Equipe, com iniciais como avatar decorativo */
+.lista-equipe {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0 0 var(--esp-4);
+  padding: 0;
+  list-style: none;
+}
+
+.membro {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.membro-iniciais {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--esp-10);
+  height: var(--esp-10);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-principal);
+  color: var(--cor-sobre-principal);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-forte);
+}
+
+.membro-dados {
+  min-width: 0;
+}
+
+.membro-papel {
+  color: var(--texto-suave);
+}
+
+.membro-papel-autor {
+  color: var(--cor-principal-forte);
+  font-weight: var(--peso-medio);
+}
+
+.membro-email {
+  display: block;
+  font-size: var(--texto-sm);
+}
+
+/* Link de volta, com seta decorativa */
+.link-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  min-height: var(--alvo-minimo);
+  font-weight: var(--peso-medio);
+}
+
+.link-voltar::before {
+  content: '←' / '';
+}
+
 .convite-competencias {
   margin-bottom: var(--esp-4);
 }
