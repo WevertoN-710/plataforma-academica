@@ -45,3 +45,13 @@ export function CompetenciasDoProjeto({
 export function Situacao({ status }: { status: StatusSolicitacao }) {
   return <span className={`situacao situacao-${status.toLowerCase()}`}>{NOMES_DAS_SITUACOES[status]}</span>
 }
+
+/**
+ * Situação do projeto, quando ele não aceita mais solicitações: inscrições encerradas ou
+ * vagas esgotadas. Projeto aberto e com vagas não mostra etiqueta.
+ */
+export function SituacaoDoProjeto({ encerrado, vagasRestantes }: { encerrado: boolean; vagasRestantes: number }) {
+  if (encerrado) return <span className="situacao situacao-encerrado">Encerrado</span>
+  if (vagasRestantes <= 0) return <span className="situacao situacao-sem-vagas">Sem vagas</span>
+  return null
+}
