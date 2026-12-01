@@ -94,3 +94,5 @@ A especificação continua em `docs/tarefas/S2/`. A partir da S3, nenhum código
 - Limite de 5 solicitações pendentes (RN-06) sob concorrência: dois pedidos simultâneos
   do mesmo aluno para projetos diferentes podem deixá-lo com 6 pendentes. Risco aceito
   para o SIEPEX; proteger com bloqueio por aluno depois do SIEPEX.
+- Recusar palavra comum seguida só de números ou símbolos (por exemplo, flamengo2019), com
+  lista curta de bases. Depois do SIEPEX.

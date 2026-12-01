@@ -47,6 +47,21 @@ class PoliticaDeSenhaTest {
                 .isInstanceOf(SenhaInvalida.class).hasMessageContaining("mais usadas");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"senha1234567", "Senha1234567", "SENHA1234567", "minhasenha123", "123456789012",
+            "mudar1234567", "flamengo1234", "Paysandu2026", "brasil@123456", "IFPATUCURUI123", "tucurui12345",
+            "aluno1234567", "professor123"})
+    void recusaSenhaComumEmPortuguesSemDiferenciarMaiusculas(String senha) {
+        assertThatThrownBy(() -> politica.validar(senha, MATRICULA, null))
+                .isInstanceOf(SenhaInvalida.class).hasMessageContaining("mais usadas");
+    }
+
+    @Test
+    void aceitaFraseForte() {
+        assertThatCode(() -> politica.validar("o rio tocantins amanheceu cheio de botos", MATRICULA,
+                "fulano.silva@ifpa.edu.br")).doesNotThrowAnyException();
+    }
+
     @Test
     void recusaSenhaQueContemAMatricula() {
         assertThatThrownBy(() -> politica.validar("minha" + MATRICULA + "!", MATRICULA, null))

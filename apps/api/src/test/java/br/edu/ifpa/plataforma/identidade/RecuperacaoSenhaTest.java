@@ -164,6 +164,24 @@ class RecuperacaoSenhaTest {
     }
 
     @Test
+    void comTresPedidosSeguidosSoOLinkDoUltimoValeMesmoDentroDaValidade() throws Exception {
+        // Como no relato do teste externo: três pedidos com 30 s entre eles; o link do segundo
+        // é usado logo depois do terceiro pedido.
+        Conta aluno = novoAluno();
+        String primeiro = tokenDoLink(aluno, 1);
+        relogio.avancar(Duration.ofSeconds(33));
+        String segundo = tokenDoLink(aluno, 2);
+        relogio.avancar(Duration.ofSeconds(36));
+        String terceiro = tokenDoLink(aluno, 3);
+        relogio.avancar(Duration.ofSeconds(20));
+
+        assertThat(confirmar(segundo, NOVA_SENHA).getStatus()).isEqualTo(400);
+        assertThat(confirmar(primeiro, NOVA_SENHA).getStatus()).isEqualTo(400);
+        assertThat(confirmar(terceiro, NOVA_SENHA).getStatus()).isEqualTo(204);
+        assertThat(login(aluno.matricula(), NOVA_SENHA).getStatus()).isEqualTo(200);
+    }
+
+    @Test
     void limitePorIdentificadorNaoMudaARespostaENaoEnviaMaisEmails() throws Exception {
         Conta aluno = novoAluno();
 
