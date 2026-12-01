@@ -98,6 +98,25 @@ chamar a API pública, a regra fica explícita:
 - **Qualquer novo uso exige revisão** antes de entrar no código.
 - O mesmo vale para qualquer outro dado de contato que venha a ser exposto.
 
+### 7. Carga de demonstração (tarefa 13)
+
+O módulo do topo `demonstracao` cria os dados fictícios das apresentações. Ele precisa
+criar contas já ativas (sem o e-mail de ativação), perfis, projetos e solicitações, mas a
+API pública dos módulos de baixo é quase toda de leitura. A regra:
+
+- Cada módulo de baixo expõe, no pacote raiz, uma classe `*DeDemonstracao`
+  (`ContasDeDemonstracao`, `PerfisDeDemonstracao`, `ProjetosDeDemonstracao`) anotada com
+  `@Profile("demo & dev")`. **Sem os dois perfis ativos juntos, o bean não existe**, e nenhum outro módulo
+  consegue criar contas por esse caminho.
+- Essas classes passam pelos mesmos casos de uso e regras da aplicação: formato de
+  matrícula e e-mail, política de senha, o mesmo `PasswordEncoder`, limites do perfil e do
+  projeto, auditoria. Nada de SQL com hash copiado.
+- A carga recusa rodar sem o perfil `dev` ativo junto, sem a variável `DEMO_SENHA` ou com
+  o banco já tendo contas. A senha nunca entra no código, no log nem no repositório.
+- `Oportunidades` passou a expor `aceitar` e `recusar`, com as mesmas regras da rota.
+- Qualquer novo método `*DeDemonstracao` segue a mesma regra: `@Profile("demo & dev")` e os
+  casos de uso de sempre.
+
 ## O que não muda
 
 - O `ModulithTest` continua verificando as fronteiras entre os módulos e passa a

@@ -66,6 +66,16 @@ public class Oportunidades {
         return solicitacoes.solicitar(oportunidadeId, alunoId, mensagem);
     }
 
+    /** Só o autor da oportunidade; para os demais, 404. Mesmas regras da rota de aceite. */
+    public void aceitar(UUID solicitacaoId, UUID autorId) {
+        solicitacoes.aceitar(solicitacaoId, autorId);
+    }
+
+    /** Só o autor da oportunidade; para os demais, 404. */
+    public void recusar(UUID solicitacaoId, UUID autorId) {
+        solicitacoes.recusar(solicitacaoId, autorId);
+    }
+
     /** Só o autor. */
     public List<SolicitacaoRecebida> solicitacoesRecebidas(UUID oportunidadeId, UUID autorId) {
         return solicitacoes.recebidas(oportunidadeId, autorId);

@@ -36,6 +36,10 @@ dependem dos outros módulos, e nenhum módulo depende delas.
 - `metricas` — somente leitura, consultas via `JdbcClient` (ADR 0023)
 - `moderacao` — denúncias e suspensão por denúncia; chama a API pública dos módulos que
   modera. Não pode ficar em `compartilhado`, porque dependeria de `identidade`.
+- `demonstracao` — carga de dados fictícios para apresentações, ativa só com os perfis
+  `demo,dev`. Usa as classes `*DeDemonstracao` da API pública dos outros módulos, que
+  também só existem com `demo` e `dev` ativos juntos, `@Profile("demo & dev")` (ADR 0025,
+  seção 7).
 
 Cada módulo nasce na tarefa que o usar; não criar pacotes vazios.
 
@@ -68,3 +72,9 @@ Toda tarefa em `docs/tarefas/` segue o protocolo de `docs/tarefas/README.md`: le
 prévia, escopo, quando parar e perguntar, testes e verificação manual, e o formato
 obrigatório do relatório. Não commitar ao terminar: entregar o relatório e só fazer o
 commit ao receber exatamente `Aprovado. Faça o commit.`, com a mensagem indicada na tarefa.
+
+## Commits
+- Adicionar os arquivos pelo nome (`git add caminho/do/arquivo`), conferindo o
+  `git status` antes. Nunca usar `git add -A`, `git add .` nem `git commit -a`: eles
+  levam junto arquivos gerados por acidente (ex.: `grep.exe.stackdump`).
+- Não incluir `Co-Authored-By` nos commits.
