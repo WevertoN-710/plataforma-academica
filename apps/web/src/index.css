@@ -402,11 +402,16 @@ a:hover {
   font-style: italic;
 }
 
-/* Abas do cadastro */
+/* Abas do cadastro, como seletor segmentado: a aba escolhida fica "levantada", com fundo
+   branco, borda, sombra e texto mais forte (não só a cor muda). */
 .abas {
   display: flex;
-  border-bottom: 1px solid var(--borda-suave);
+  gap: var(--esp-1);
   margin-bottom: var(--esp-5);
+  padding: var(--esp-1);
+  background: var(--neutro-fundo);
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-md);
 }
 
 .abas [role='tab'] {
@@ -417,19 +422,36 @@ a:hover {
   font-weight: var(--peso-medio);
   color: var(--texto-suave);
   background: none;
-  border: none;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-radius: var(--raio-sm);
   cursor: pointer;
 }
 
 .abas [role='tab'][aria-selected='true'] {
   color: var(--cor-principal-forte);
-  border-bottom-color: var(--cor-principal);
+  font-weight: var(--peso-titulo);
+  background: var(--superficie);
+  border-color: var(--borda-suave);
+  box-shadow: var(--sombra-1);
+}
+
+.abas [role='tab'][aria-selected='true']::before {
+  content: '✓' / '';
+  margin-right: var(--esp-1);
 }
 
 .abas [role='tab']:hover {
   color: var(--cor-principal-forte);
+}
+
+/* Cartões de acesso (entrar, criar conta): faixa da marca no topo e apresentação curta. */
+.cartao-acesso {
+  border-top: 4px solid var(--marca-verde);
+}
+
+.acesso-apresentacao {
+  margin: calc(-1 * var(--esp-2)) 0 var(--esp-5);
+  color: var(--texto-suave);
 }
 
 /* Links abaixo do formulário */

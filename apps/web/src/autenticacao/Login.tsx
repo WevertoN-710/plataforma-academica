@@ -57,8 +57,12 @@ export function Login() {
   }
 
   return (
-    <section className="cartao">
+    <section className="cartao cartao-acesso">
+      <p className="sobretitulo">IFPA · Campus Tucuruí</p>
       <h1>Entrar</h1>
+      <p className="acesso-apresentacao">
+        Encontre projetos de pesquisa e extensão compatíveis com as suas competências.
+      </p>
       {aviso && !erro && <Aviso tipo="sucesso">{aviso}</Aviso>}
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
       <form onSubmit={aoEnviar} noValidate>
