@@ -104,8 +104,6 @@ function FormularioDoPerfil({ conta, inicial }: { conta: Conta; inicial: MeuPerf
 
   return (
     <form onSubmit={aoEnviar} noValidate>
-      {salvo && <Aviso tipo="sucesso">Perfil salvo.</Aviso>}
-      {erro && <Aviso tipo="erro">{erro}</Aviso>}
       <Campo
         rotulo="Nome de exibição"
         autoComplete="name"
@@ -158,6 +156,9 @@ function FormularioDoPerfil({ conta, inicial }: { conta: Conta; inicial: MeuPerf
         }
       />
       <SeletorDeCompetencias selecionadas={competencias} aoMudar={setCompetencias} />
+      {/* Perto do botão Salvar, onde a pessoa está olhando quando salva. */}
+      {salvo && <Aviso tipo="sucesso">Perfil salvo.</Aviso>}
+      {erro && <Aviso tipo="erro">{erro}</Aviso>}
       <div className="acoes">
         <button type="submit" className="botao botao-principal" disabled={enviando}>
           {enviando ? 'Salvando…' : 'Salvar perfil'}

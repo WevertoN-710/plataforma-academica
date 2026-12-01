@@ -34,7 +34,8 @@ export function Cadastro() {
   }
 
   return (
-    <section className="cartao">
+    <section className="cartao cartao-acesso">
+      <p className="sobretitulo">IFPA · Campus Tucuruí</p>
       <h1>Criar conta</h1>
       <div role="tablist" aria-label="Tipo de conta" className="abas" onKeyDown={aoTeclar}>
         {ABAS.map((item) => (

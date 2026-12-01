@@ -25,7 +25,7 @@ export function AreaLogada() {
   return (
     <div className="pilha">
       {aluno && <Sugestoes />}
-      <section className={aluno ? 'cartao cartao-secundario' : 'cartao'} aria-labelledby="titulo-conta">
+      <section className={aluno ? 'cartao cartao-largo cartao-secundario' : 'cartao'} aria-labelledby="titulo-conta">
         <Titulo id="titulo-conta">Minha conta</Titulo>
         <ResumoDoPerfil nivel={aluno ? 3 : 2} />
         <DadosDaConta conta={conta} />
