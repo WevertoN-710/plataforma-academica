@@ -12,6 +12,12 @@ export function Sugestoes() {
   return (
     <section className="cartao cartao-largo" aria-labelledby="titulo-sugestoes">
       <h1 id="titulo-sugestoes">Sugestões para você</h1>
+      {feed.isSuccess && !feed.data.semCompetencias && feed.data.itens.length > 0 && (
+        <p className="sugestoes-explicacao">
+          Projetos abertos, do mais ao menos compatível: o percentual compara as suas competências com as
+          exigidas por cada projeto.
+        </p>
+      )}
       {feed.isPending && <p role="status">Carregando as sugestões…</p>}
       {feed.isError && <Aviso tipo="erro">{feed.error.message}</Aviso>}
       {feed.isSuccess && feed.data.semCompetencias && (
@@ -34,7 +40,7 @@ export function Sugestoes() {
         </p>
       )}
       {feed.isSuccess && feed.data.itens.length > 0 && (
-        <ul className="lista-projetos">
+        <ul className="lista-sugestoes">
           {feed.data.itens.map((sugestao) => (
             <CartaoDeSugestao key={sugestao.id} sugestao={sugestao} comPercentual={!feed.data.semCompetencias} />
           ))}
@@ -47,8 +53,15 @@ export function Sugestoes() {
 function CartaoDeSugestao({ sugestao, comPercentual }: { sugestao: Sugestao; comPercentual: boolean }) {
   const titulo = `titulo-sugestao-${sugestao.id}`
   return (
-    <li className="cartao-projeto cartao-sugestao" aria-labelledby={titulo}>
-      {comPercentual && <p className="compatibilidade">{sugestao.percentual}% compatível</p>}
+    <li className="cartao-sugestao" aria-labelledby={titulo}>
+      {comPercentual && (
+        <div className="compatibilidade-bloco">
+          <p className="compatibilidade">{`${sugestao.percentual}% compatível`}</p>
+          <span className="medidor" aria-hidden="true">
+            <span className="medidor-preenchido" style={{ width: `${sugestao.percentual}%` }} />
+          </span>
+        </div>
+      )}
       <h2 id={titulo} className="quebra-longa">
         <Link to={`/projetos/${sugestao.id}`}>{sugestao.titulo}</Link>
       </h2>
@@ -56,6 +69,11 @@ function CartaoDeSugestao({ sugestao, comPercentual }: { sugestao: Sugestao; com
         {textoDasVagas(sugestao.vagasRestantes, sugestao.vagas)}
         {sugestao.inscricoesAte && ` · Inscrições até ${formatarData(sugestao.inscricoesAte)}`}
       </p>
+      {comPercentual && (
+        <p className="rotulo-etiquetas" aria-hidden="true">
+          Em comum com você
+        </p>
+      )}
       {comPercentual && (
         <CompetenciasDoProjeto
           competencias={sugestao.competenciasEmComum}

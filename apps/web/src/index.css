@@ -754,20 +754,122 @@ h2 {
   color: var(--texto-suave);
 }
 
-.compatibilidade {
-  display: inline-block;
-  margin: 0 0 var(--esp-2);
-  padding: var(--esp-1) var(--esp-2);
-  border-radius: var(--raio-pilula);
-  background: var(--cor-principal);
-  color: var(--cor-sobre-principal);
-  font-size: var(--texto-lg);
-  font-weight: var(--peso-forte);
+/* Sugestões para você: cada projeto é um cartão próprio, com o percentual de compatibilidade
+   como elemento mais forte. O cartão inteiro é clicável pelo link do título (um link só). */
+.sugestoes-explicacao {
+  margin: calc(-1 * var(--esp-2)) 0 var(--esp-5);
+  font-size: var(--texto-sm);
+  color: var(--texto-suave);
+}
+
+.lista-sugestoes {
+  display: grid;
+  gap: var(--esp-4);
+  margin: 0 0 var(--esp-4);
+  padding: 0;
+  list-style: none;
+}
+
+.cartao-sugestao {
+  position: relative;
+  padding: var(--esp-5);
+  background: var(--superficie);
+  border: 1px solid var(--borda-suave);
+  border-left: 4px solid var(--marca-verde);
+  border-radius: var(--raio-lg);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.cartao-sugestao:hover {
+  border-color: var(--cor-principal);
+  border-left-color: var(--marca-verde);
+  box-shadow: var(--sombra-2);
+}
+
+.cartao-sugestao:focus-within {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
 }
 
 .cartao-sugestao h2 {
   margin: 0 0 var(--esp-1);
   font-size: var(--texto-lg);
+}
+
+.cartao-sugestao h2 a {
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.cartao-sugestao h2 a:hover {
+  color: var(--cor-principal-forte);
+  text-decoration: underline;
+}
+
+/* Estende a área de clique do link do título a todo o cartão. */
+.cartao-sugestao h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--raio-lg);
+}
+
+/* O contorno de foco fica no cartão (focus-within), não só no texto do link. */
+.cartao-sugestao h2 a:focus-visible {
+  outline: none;
+}
+
+.cartao-sugestao .etiquetas {
+  margin-bottom: 0;
+}
+
+/* Rótulo curto acima de uma lista de etiquetas (a lista já tem o nome acessível). */
+.rotulo-etiquetas {
+  margin: var(--esp-3) 0 var(--esp-2);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-forte);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.compatibilidade-bloco {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+  margin-bottom: var(--esp-3);
+}
+
+.compatibilidade {
+  margin: 0;
+  font-size: var(--texto-2xl);
+  font-weight: var(--peso-titulo);
+  line-height: var(--altura-linha-titulo);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-principal-forte);
+  white-space: nowrap;
+}
+
+/* Barra de compatibilidade: reforço visual do percentual, que já está escrito ao lado. */
+.medidor {
+  flex: 1 1 6rem;
+  max-width: 14rem;
+  height: var(--esp-2);
+  overflow: hidden;
+  background: var(--verde-100);
+  border: 1px solid var(--verde-200);
+  border-radius: var(--raio-pilula);
+}
+
+.medidor-preenchido {
+  display: block;
+  height: 100%;
+  background: var(--marca-verde);
+  border-radius: var(--raio-pilula);
 }
 
 .convite-competencias {
