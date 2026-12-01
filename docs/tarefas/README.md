@@ -80,7 +80,7 @@ A especificação continua em `docs/tarefas/S2/`. A partir da S3, nenhum código
 | 10 | Frontend: base e telas de autenticação (`SIEPEX/10-frontend-autenticacao.md`) | RF-NUC-01 a 06, RNF-SEG-07, 19, RNF-ACE-01 | Concluída |
 | 11 | Perfil e competências (`SIEPEX/11-perfil-competencias.md`) | RF-NUC-08, 09, RN-16, 18, RNF-SEG-24, 37 | Concluída |
 | 12 | Módulo I: projetos, solicitações, equipe e feed (`SIEPEX/12-modulo-pesquisa.md`) | RF-PES-01 a 08, RF-NUC-11, RN-04, 05, 06, 08, 09, 10, 15, 21, RNF-SEG-06, 30 | Concluída |
-| 13 | Dados de demonstração, prints e roteiro do SIEPEX (`SIEPEX/13-demonstracao.md`) | — | A fazer |
+| 13 | Dados de demonstração, prints e roteiro do SIEPEX (`SIEPEX/13-demonstracao.md`) | — | Concluída |
 
 ## Pendências registradas (não fazer agora)
 

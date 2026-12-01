@@ -77,6 +77,10 @@ class ModulithTest {
     // nem oportunidades depende de pesquisa.
     @Test
     void dependenciasSoDeCimaParaBaixo() {
+        // demonstracao é um módulo do topo: nenhum outro depende dele.
+        for (String modulo : List.of("compartilhado", "identidade", "perfil", "oportunidades", "pesquisa")) {
+            assertThat(pacotesDosModulosDeQueDepende(modulo)).doesNotContain(BASE + "demonstracao");
+        }
         for (String modulo : List.of("compartilhado", "identidade", "perfil", "oportunidades")) {
             assertThat(pacotesDosModulosDeQueDepende(modulo)).doesNotContain(BASE + "pesquisa");
         }
