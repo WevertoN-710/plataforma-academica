@@ -7,13 +7,21 @@ const ESPERA_DA_BUSCA_MS = 250
 type Props = {
   selecionadas: Competencia[]
   aoMudar: (competencias: Competencia[]) => void
+  /** Quantas podem ser escolhidas: 15 no perfil, 10 num projeto. */
+  limite?: number
+  rotulo?: string
 }
 
 /**
  * Escolha de competências da taxonomia: busca com sugestões (combobox acessível),
- * etiquetas removíveis e o contador "x de 15". O limite impede a 16ª escolha.
+ * etiquetas removíveis e o contador "x de 15". O limite impede escolher além dele.
  */
-export function SeletorDeCompetencias({ selecionadas, aoMudar }: Props) {
+export function SeletorDeCompetencias({
+  selecionadas,
+  aoMudar,
+  limite = MAXIMO_DE_COMPETENCIAS,
+  rotulo = 'Competências',
+}: Props) {
   const id = useId()
   const idDaLista = `${id}-sugestoes`
   const idDoContador = `${id}-contador`
@@ -48,11 +56,11 @@ export function SeletorDeCompetencias({ selecionadas, aoMudar }: Props) {
     .filter((grupo) => grupo.itens.length > 0)
   const sugestoes = grupos.flatMap((grupo) => grupo.itens)
   const mostrarLista = aberta && termo.trim().length > 0 && termoBuscado.length > 0
-  const noLimite = selecionadas.length >= MAXIMO_DE_COMPETENCIAS
+  const noLimite = selecionadas.length >= limite
 
   function escolher(competencia: Competencia) {
     if (noLimite) {
-      setErro(`Você já escolheu ${MAXIMO_DE_COMPETENCIAS} competências. Remova uma para escolher outra.`)
+      setErro(`Você já escolheu ${limite} competências. Remova uma para escolher outra.`)
       return
     }
     setErro(null)
@@ -90,13 +98,13 @@ export function SeletorDeCompetencias({ selecionadas, aoMudar }: Props) {
 
   return (
     <div className="campo seletor">
-      <label htmlFor={`${id}-busca`}>Competências</label>
+      <label htmlFor={`${id}-busca`}>{rotulo}</label>
       <p id={idDoContador} className="campo-dica" aria-live="polite">
-        {selecionadas.length} de {MAXIMO_DE_COMPETENCIAS}
+        {selecionadas.length} de {limite}
       </p>
 
       {selecionadas.length > 0 && (
-        <ul className="etiquetas" aria-label="Competências escolhidas">
+        <ul className="etiquetas" aria-label={`${rotulo} escolhidas`}>
           {selecionadas.map((competencia) => (
             <li key={competencia.id} className="etiqueta">
               <span>{competencia.nome}</span>

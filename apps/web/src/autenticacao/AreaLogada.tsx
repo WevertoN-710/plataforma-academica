@@ -1,10 +1,9 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMeuPerfil } from '../perfil/consultas'
 import { ListaDeCompetencias, NomeDoCurso } from '../perfil/PerfilPublico'
-import { ehErroDaApi } from '../shared/api/cliente'
-import { encerrarTodasAsSessoes, sair, type Conta, type Papel } from '../shared/api/identidade'
+import { Sugestoes } from '../projetos/Sugestoes'
+import { encerrarTodasAsSessoes, type Conta, type Papel } from '../shared/api/identidade'
+import { useSaida } from '../shared/sessao/saida'
 import { useConta } from '../shared/sessao/sessao'
 import { Aviso } from '../shared/ui/Aviso'
 import { useTitulo } from '../shared/ui/titulo'
@@ -16,21 +15,28 @@ const NOMES_DOS_PAPEIS: Record<Papel, string> = {
 }
 
 export function AreaLogada() {
-  useTitulo('Minha conta')
   const { data: conta } = useConta()
+  const aluno = conta?.tipoConta === 'ALUNO'
+  useTitulo(aluno ? 'Início' : 'Minha conta')
   // Só aparece dentro da RotaProtegida, que já garantiu a conta.
   if (!conta) return null
+  // Aluno: as sugestões são o assunto da página (h1) e a conta vira um cartão secundário (h2).
+  const Titulo = aluno ? 'h2' : 'h1'
   return (
-    <section className="cartao">
-      <h1>Minha conta</h1>
-      <ResumoDoPerfil />
-      <DadosDaConta conta={conta} />
-      <Saida />
-    </section>
+    <div className="pilha">
+      {aluno && <Sugestoes />}
+      <section className={aluno ? 'cartao cartao-secundario' : 'cartao'} aria-labelledby="titulo-conta">
+        <Titulo id="titulo-conta">Minha conta</Titulo>
+        <ResumoDoPerfil nivel={aluno ? 3 : 2} />
+        <DadosDaConta conta={conta} />
+        <Saida />
+      </section>
+    </div>
   )
 }
 
-function ResumoDoPerfil() {
+function ResumoDoPerfil({ nivel }: { nivel: 2 | 3 }) {
+  const Nome = nivel === 2 ? 'h2' : 'h3'
   const perfil = useMeuPerfil()
   if (perfil.isPending) {
     return <p role="status">Carregando o perfil…</p>
@@ -50,7 +56,7 @@ function ResumoDoPerfil() {
   }
   return (
     <div className="resumo-perfil">
-      <h2 className="quebra-longa">{perfil.data.nomeExibicao}</h2>
+      <Nome className="quebra-longa nome-no-resumo">{perfil.data.nomeExibicao}</Nome>
       <NomeDoCurso curso={perfil.data.curso} />
       <ListaDeCompetencias competencias={perfil.data.competencias} />
       <Link to="/perfil">Editar perfil</Link>
@@ -83,34 +89,11 @@ function DadosDaConta({ conta }: { conta: Conta }) {
 }
 
 function Saida() {
-  const queryClient = useQueryClient()
-  const [enviando, setEnviando] = useState(false)
-  const [erro, setErro] = useState<string | null>(null)
-
-  async function encerrar(acao: () => Promise<void>) {
-    setErro(null)
-    setEnviando(true)
-    try {
-      await acao()
-    } catch (falha) {
-      // 401: a sessão já tinha acabado, e o resultado é o mesmo de sair.
-      if (!ehErroDaApi(falha, 401)) {
-        setErro(ehErroDaApi(falha) ? falha.message : 'Não foi possível sair.')
-        setEnviando(false)
-        return
-      }
-    }
-    // Nada da conta fica na memória da página: o cache inteiro sai, e a página recarrega.
-    queryClient.clear()
-    window.location.reload()
-  }
+  const { encerrar, enviando, erro } = useSaida()
 
   return (
     <div className="acoes">
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
-      <button type="button" className="botao botao-principal" disabled={enviando} onClick={() => encerrar(sair)}>
-        Sair
-      </button>
       <button
         type="button"
         className="botao botao-secundario"
@@ -121,7 +104,8 @@ function Saida() {
         Encerrar todas as sessões
       </button>
       <p id="explicacao-encerrar-todas" className="campo-dica">
-        Sai deste e de todos os outros aparelhos em que a sua conta estiver aberta.
+        Sai deste e de todos os outros aparelhos em que a sua conta estiver aberta. Para sair só deste,
+        use Sair, no alto da página.
       </p>
     </div>
   )

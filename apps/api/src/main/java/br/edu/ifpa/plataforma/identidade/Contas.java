@@ -22,4 +22,16 @@ public class Contas {
         return consultarConta.executar(usuarioId)
                 .map(conta -> new ResumoDaConta(conta.id(), conta.tipoConta() == TipoConta.ALUNO));
     }
+
+    /**
+     * E-mail institucional de uma conta ativa; vazio se a conta não está ativa.
+     *
+     * <p><b>Dado de contato.</b> Só pode ser chamado depois de o chamador verificar que quem
+     * pede tem direito ao contato. Hoje o único uso autorizado é a consulta de equipe
+     * ({@code ConsultarEquipe}, em {@code oportunidades}), que confere antes que quem pede
+     * participa da oportunidade (RN-15). Qualquer novo uso exige revisão (ADR 0025, seção 6).
+     */
+    public Optional<String> emailInstitucional(UUID usuarioId) {
+        return consultarConta.executar(usuarioId).map(conta -> conta.email());
+    }
 }

@@ -332,6 +332,25 @@ a:hover {
   max-width: 40rem;
 }
 
+/* Cartão de apoio, abaixo do assunto principal da página. */
+.cartao-secundario {
+  box-shadow: none;
+}
+
+.cartao-secundario > h2 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+
+/* Cartões um abaixo do outro, centralizados. */
+.pilha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+}
+
 h2 {
   margin: 1.25rem 0 0.75rem;
   font-size: 1.2rem;
@@ -387,8 +406,10 @@ h2 {
   border-bottom: 1px solid var(--borda-suave);
 }
 
-.resumo-perfil h2 {
-  margin-top: 0;
+.resumo-perfil .nome-no-resumo {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+  line-height: 1.3;
 }
 
 /* Etiquetas de competência */
@@ -512,4 +533,213 @@ h2 {
 .sugestoes-aviso {
   padding: 0.55rem 0.75rem;
   color: var(--texto-suave);
+}
+
+/* Navegação principal, no cabeçalho */
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.navegacao ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navegacao a,
+.navegacao-sair {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.6rem;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: none;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.navegacao a:hover,
+.navegacao-sair:hover:not(:disabled) {
+  background: var(--verde-escuro);
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.navegacao a[aria-current='page'] {
+  background: var(--verde-escuro);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.navegacao-erro {
+  margin: 0.25rem 0 0;
+  color: #ffffff;
+}
+
+/* Projetos */
+.busca-de-projetos {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 1rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 640px) {
+  .busca-de-projetos {
+    grid-template-columns: 2fr 1fr auto;
+    align-items: start;
+  }
+
+  .busca-de-projetos .botao {
+    margin-top: 1.85rem;
+  }
+}
+
+.campo input[type='search'],
+.campo input[type='number'],
+.campo input[type='date'] {
+  font: inherit;
+}
+
+.lista-projetos,
+.lista-solicitacoes,
+.lista-simples {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cartao-projeto {
+  padding: 1rem 0;
+  border-top: 1px solid var(--borda-suave);
+}
+
+.cartao-projeto h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.2rem;
+}
+
+.cartao-projeto h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.projeto-meta {
+  margin: 0 0 0.5rem;
+  color: var(--texto-suave);
+}
+
+.compatibilidade {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--verde);
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.cartao-sugestao h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+.convite-competencias {
+  margin-bottom: 1rem;
+}
+
+.etiqueta-em-comum {
+  background: var(--verde);
+  color: #ffffff;
+}
+
+.etiqueta-mais {
+  background: none;
+  border: 1px solid var(--borda-suave);
+  color: var(--texto-suave);
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.bloco {
+  margin: 1.5rem 0 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--borda-suave);
+}
+
+.solicitacao {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--borda-suave);
+}
+
+.solicitacao p {
+  margin-bottom: 0.5rem;
+}
+
+.citacao {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--borda-suave);
+}
+
+.lista-simples li + li {
+  margin-top: 0.75rem;
+}
+
+.situacao {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: 1px solid currentColor;
+}
+
+.situacao-pendente {
+  color: #7a4d00;
+  background: #fff4dc;
+}
+
+.situacao-aceita {
+  color: var(--verde-escuro);
+  background: var(--verde-claro);
+}
+
+.situacao-recusada {
+  color: var(--erro);
+  background: var(--erro-fundo);
+}
+
+.situacao-cancelada {
+  color: var(--texto-suave);
+  background: var(--fundo);
+}
+
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
 }

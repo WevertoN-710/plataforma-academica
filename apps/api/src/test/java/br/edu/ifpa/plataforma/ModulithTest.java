@@ -4,9 +4,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModule;
 import org.springframework.modulith.core.ApplicationModules;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ModulithTest {
+
+    private static final String BASE = "br.edu.ifpa.plataforma.";
 
     private static final ApplicationModules MODULOS = ApplicationModules.of(PlataformaApplication.class);
 
@@ -45,5 +50,48 @@ class ModulithTest {
                 .isNotEmpty()
                 .allMatch(pacote -> pacote.equals("br.edu.ifpa.plataforma.identidade")
                         || pacote.equals("br.edu.ifpa.plataforma.compartilhado"));
+    }
+
+    // Tarefa 12a: oportunidades (o genérico) usa só as APIs públicas de identidade, perfil e
+    // compartilhado; pesquisa (o próprio de projeto) fica acima e usa também oportunidades.
+    @Test
+    void oportunidadesDependeSoDasApisPublicasDosModulosDeBaixo() {
+        assertThat(pacotesDeQueDepende("oportunidades"))
+                .isNotEmpty()
+                .allMatch(pacote -> pacote.equals("br.edu.ifpa.plataforma.identidade")
+                        || pacote.equals("br.edu.ifpa.plataforma.perfil")
+                        || pacote.equals("br.edu.ifpa.plataforma.compartilhado"));
+    }
+
+    @Test
+    void pesquisaDependeSoDasApisPublicasDosModulosDeBaixo() {
+        assertThat(pacotesDeQueDepende("pesquisa"))
+                .contains("br.edu.ifpa.plataforma.oportunidades")
+                .allMatch(pacote -> pacote.equals("br.edu.ifpa.plataforma.oportunidades")
+                        || pacote.equals("br.edu.ifpa.plataforma.identidade")
+                        || pacote.equals("br.edu.ifpa.plataforma.perfil")
+                        || pacote.equals("br.edu.ifpa.plataforma.compartilhado"));
+    }
+
+    // Ninguém de baixo enxerga os de cima: nem perfil e identidade dependem de oportunidades,
+    // nem oportunidades depende de pesquisa.
+    @Test
+    void dependenciasSoDeCimaParaBaixo() {
+        for (String modulo : List.of("compartilhado", "identidade", "perfil", "oportunidades")) {
+            assertThat(pacotesDosModulosDeQueDepende(modulo)).doesNotContain(BASE + "pesquisa");
+        }
+        for (String modulo : List.of("compartilhado", "identidade", "perfil")) {
+            assertThat(pacotesDosModulosDeQueDepende(modulo)).doesNotContain(BASE + "oportunidades");
+        }
+    }
+
+    private static Stream<String> pacotesDeQueDepende(String modulo) {
+        return MODULOS.getModuleByName(modulo).orElseThrow().getDirectDependencies(MODULOS).stream()
+                .map(dependencia -> dependencia.getTargetType().getPackageName());
+    }
+
+    private static List<String> pacotesDosModulosDeQueDepende(String modulo) {
+        return MODULOS.getModuleByName(modulo).orElseThrow().getDirectDependencies(MODULOS).uniqueModules()
+                .map(dependencia -> dependencia.getBasePackage().getName()).toList();
     }
 }

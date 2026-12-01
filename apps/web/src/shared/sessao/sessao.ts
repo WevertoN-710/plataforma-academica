@@ -7,3 +7,11 @@ export const CHAVE_DA_CONTA = ['conta'] as const
 export function useConta() {
   return useQuery({ queryKey: CHAVE_DA_CONTA, queryFn: buscarConta, staleTime: 60_000 })
 }
+
+/**
+ * A conta já lida por outra parte da página, sem pedir à API: o cabeçalho usa isto para
+ * não consultar a sessão nas páginas públicas (cadastro, ativação, recuperação).
+ */
+export function useContaJaCarregada() {
+  return useQuery({ queryKey: CHAVE_DA_CONTA, queryFn: buscarConta, enabled: false })
+}
