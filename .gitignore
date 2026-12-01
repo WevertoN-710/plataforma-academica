@@ -3,4 +3,5 @@ target/
 .env
 .env.local
 *.log
-.idea/*.stackdump
+.idea/
+*.stackdump
