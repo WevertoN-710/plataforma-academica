@@ -10,10 +10,13 @@ export function Layout() {
       <a className="pular-para-conteudo" href="#conteudo">
         Pular para o conteúdo
       </a>
-      <header className="cabecalho">
+      <header className={conta ? 'cabecalho cabecalho-com-navegacao' : 'cabecalho'}>
         <Link to="/" className="marca">
           <img src="/favicon.svg" alt="" width="32" height="32" />
-          <span>Rede Acadêmica Colaborativa</span>
+          <span className="marca-textos">
+            <span className="marca-nome">Rede Acadêmica Colaborativa</span>
+            <span className="marca-campus">IFPA · Campus Tucuruí</span>
+          </span>
         </Link>
         {conta && <Navegacao conta={conta} />}
       </header>

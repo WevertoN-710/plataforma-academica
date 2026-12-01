@@ -84,6 +84,7 @@
   --raio-pilula: 999px;
   --sombra-1: 0 1px 2px rgba(15, 61, 32, 0.06), 0 1px 3px rgba(15, 61, 32, 0.08);
   --sombra-2: 0 4px 12px rgba(15, 61, 32, 0.12);
+  --sombra-barra: 0 -4px 12px rgba(15, 61, 32, 0.18);
 
   color-scheme: light;
   font-family: var(--fonte-texto);
@@ -194,8 +195,27 @@ a:hover {
 }
 
 .marca img {
+  flex: none;
   border: 2px solid var(--cor-sobre-principal);
   border-radius: var(--raio-md);
+}
+
+.marca-textos {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--altura-linha-titulo);
+}
+
+.marca-nome {
+  letter-spacing: -0.01em;
+}
+
+.marca-campus {
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-medio);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.92;
 }
 
 .cabecalho :focus-visible {
@@ -800,15 +820,93 @@ h2 {
   text-decoration: underline;
 }
 
+/* Página atual: fundo mais escuro, sublinhado grosso e filete no verde da marca. */
 .navegacao a[aria-current='page'] {
   background: var(--cor-principal-forte);
   text-decoration: underline;
   text-decoration-thickness: 2px;
+  box-shadow: inset 0 -3px 0 var(--marca-verde);
 }
 
 .navegacao-erro {
   margin: var(--esp-1) 0 0;
   color: var(--cor-sobre-principal);
+}
+
+/* Celular: a navegação vira uma barra fixa embaixo, como num aplicativo, e o cabeçalho fica
+   só com a marca. A ordem no HTML (e no teclado) não muda. */
+@media (max-width: 639px) {
+  .cabecalho {
+    padding: var(--esp-2) var(--esp-4);
+  }
+
+  .marca {
+    font-size: var(--texto-base);
+  }
+
+  .marca img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .cabecalho-com-navegacao ~ .conteudo {
+    padding-bottom: calc(var(--esp-12) + 4.5rem);
+  }
+
+  .navegacao {
+    position: fixed;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: var(--esp-1) var(--esp-1) calc(var(--esp-1) + env(safe-area-inset-bottom));
+    background: var(--cor-principal-forte);
+    border-top: 4px solid var(--marca-verde);
+    box-shadow: var(--sombra-barra);
+  }
+
+  .navegacao ul {
+    flex-wrap: nowrap;
+    gap: var(--esp-1);
+  }
+
+  .navegacao li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .navegacao a,
+  .navegacao-sair {
+    justify-content: center;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: var(--esp-1);
+    font-size: var(--texto-xs);
+    line-height: var(--altura-linha-titulo);
+    text-align: center;
+  }
+
+  .navegacao a[aria-current='page'] {
+    background: var(--cor-principal);
+  }
+
+  .navegacao-erro {
+    padding: 0 var(--esp-2) var(--esp-1);
+    font-size: var(--texto-sm);
+  }
+}
+
+/* Celular estreito: cartões dentro de cartões com menos respiro, para sobrar largura ao texto. */
+@media (max-width: 400px) {
+  .cartao-sugestao,
+  .cartao-meu-projeto,
+  .bloco-destaque {
+    padding: var(--esp-4);
+  }
+
+  .lista-solicitacoes .solicitacao-cartao {
+    padding: var(--esp-3);
+  }
 }
 
 /* Projetos */
@@ -1172,8 +1270,9 @@ h1 + .situacao {
   border-radius: var(--raio-md);
 }
 
-/* A borda de cima do .solicitacao some quando ele é um cartão. */
+/* Mais específico que .solicitacao (definido depois), para valer o padding e a borda do cartão. */
 .lista-solicitacoes .solicitacao-cartao {
+  padding: var(--esp-4);
   border-top: 1px solid var(--borda-suave);
 }
 
