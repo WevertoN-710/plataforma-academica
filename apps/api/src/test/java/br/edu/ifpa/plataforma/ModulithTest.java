@@ -33,4 +33,17 @@ class ModulithTest {
                 .map(dependencia -> dependencia.getTargetType().getPackageName()))
                 .containsOnly("br.edu.ifpa.plataforma.compartilhado");
     }
+
+    // Tarefa 11: perfil usa só a API pública de identidade e de compartilhado. Identidade
+    // não depende de perfil: a completude do perfil chega por uma interface de identidade.
+    @Test
+    void perfilDependeSoDasApisPublicasDeIdentidadeECompartilhado() {
+        ApplicationModule perfil = MODULOS.getModuleByName("perfil").orElseThrow();
+
+        assertThat(perfil.getDirectDependencies(MODULOS).stream()
+                .map(dependencia -> dependencia.getTargetType().getPackageName()))
+                .isNotEmpty()
+                .allMatch(pacote -> pacote.equals("br.edu.ifpa.plataforma.identidade")
+                        || pacote.equals("br.edu.ifpa.plataforma.compartilhado"));
+    }
 }

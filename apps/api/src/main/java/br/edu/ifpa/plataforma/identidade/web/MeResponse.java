@@ -10,12 +10,14 @@ import java.util.UUID;
 
 /** Aluno é identificado pela matrícula; servidor, pelo e-mail. O outro campo não aparece. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-record MeResponse(UUID id, TipoConta tipoConta, Set<Papel> papeis, String matricula, String email) {
+record MeResponse(UUID id, TipoConta tipoConta, Set<Papel> papeis, String matricula, String email,
+                  boolean perfilCompleto) {
 
-    static MeResponse de(ContaAtiva conta) {
+    static MeResponse de(ContaAtiva conta, boolean perfilCompleto) {
         boolean aluno = conta.tipoConta() == TipoConta.ALUNO;
         return new MeResponse(conta.id(), conta.tipoConta(), conta.papeis(),
                 aluno ? conta.matricula() : null,
-                aluno ? null : conta.email());
+                aluno ? null : conta.email(),
+                perfilCompleto);
     }
 }
