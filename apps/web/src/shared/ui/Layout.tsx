@@ -14,7 +14,7 @@ export function Layout() {
         <Link to="/" className="marca">
           <img src="/favicon.svg" alt="" width="32" height="32" />
           <span className="marca-textos">
-            <span className="marca-nome">Rede Acadêmica Colaborativa</span>
+            <span className="marca-nome">MergeP2P: Rede Acadêmica Colaborativa</span>
             <span className="marca-campus">IFPA · Campus Tucuruí</span>
           </span>
         </Link>
