@@ -16,6 +16,7 @@ import {
 import { CHAVE_DA_CONTA, useConta } from '../shared/sessao/sessao'
 import { AreaDeTexto } from '../shared/ui/AreaDeTexto'
 import { Aviso } from '../shared/ui/Aviso'
+import { CabecalhoDePagina } from '../shared/ui/CabecalhoDePagina'
 import { Campo } from '../shared/ui/Campo'
 import { Selecao } from '../shared/ui/Selecao'
 import { useTitulo } from '../shared/ui/titulo'
@@ -31,15 +32,35 @@ export function EditarPerfil() {
 
   // Só aparece dentro da RotaProtegida, que já garantiu a conta.
   if (!conta) return null
+  const aluno = conta.tipoConta === 'ALUNO'
   return (
-    <section className="cartao cartao-largo">
-      <h1>Meu perfil</h1>
-      {/* Só enquanto o perfil não existe: o estado da navegação sobrevive à recarga. */}
-      {aviso && perfil.data === null && <Aviso tipo="info">{aviso}</Aviso>}
-      {perfil.isPending && <p role="status">Carregando…</p>}
-      {perfil.isError && <Aviso tipo="erro">{perfil.error.message}</Aviso>}
-      {perfil.isSuccess && <FormularioDoPerfil conta={conta} inicial={perfil.data} />}
-    </section>
+    <div className="pagina">
+      <CabecalhoDePagina titulo="Meu perfil" sobretitulo={aluno ? 'Aluno' : 'Servidor'}>
+        {aluno
+          ? 'Seu nome, curso e competências. As competências decidem quais projetos aparecem nas suas sugestões.'
+          : 'Seu nome, sua lotação e as competências da sua área, como os alunos vão ver.'}
+      </CabecalhoDePagina>
+      <div className={aluno ? 'pagina-corpo pagina-corpo-duas-colunas' : 'pagina-corpo'}>
+        <div className="folha">
+          {/* Só enquanto o perfil não existe: o estado da navegação sobrevive à recarga. */}
+          {aviso && perfil.data === null && <Aviso tipo="info">{aviso}</Aviso>}
+          {perfil.isPending && <p role="status">Carregando o perfil…</p>}
+          {perfil.isError && <Aviso tipo="erro">{perfil.error.message}</Aviso>}
+          {perfil.isSuccess && <FormularioDoPerfil conta={conta} inicial={perfil.data} />}
+        </div>
+        {aluno && (
+          <aside className="lateral" aria-label="Sobre as competências">
+            <section className="bloco-lateral bloco-lateral-areia" aria-labelledby="titulo-por-que">
+              <h2 id="titulo-por-que">Por que as competências importam</h2>
+              <p className="campo-dica">
+                A compatibilidade com cada projeto é a parte das competências que vocês têm em comum. Escolha
+                as que você já usou em aula, em estágio ou por conta própria.
+              </p>
+            </section>
+          </aside>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -168,7 +189,7 @@ function FormularioDoPerfil({ conta, inicial }: { conta: Conta; inicial: MeuPerf
             Ver como os outros veem
           </Link>
         )}
-        <Link to="/">Voltar para a minha conta</Link>
+        <Link to="/">{aluno ? 'Voltar para o início' : 'Voltar para a minha conta'}</Link>
       </div>
     </form>
   )

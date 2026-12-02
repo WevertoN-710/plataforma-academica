@@ -1,3 +1,13 @@
+/* Fonte dos títulos e números grandes: Source Serif 4 Semibold (Adobe, licença SIL OFL 1.1,
+   em public/fontes/source-serif-4/LICENSE.md). Arquivo local: a demonstração roda sem internet. */
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fontes/source-serif-4/SourceSerif4-Semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* =========================================================================================
    Variáveis de design (tokens). Toda cor, tamanho de texto, espaçamento, borda e sombra das
    telas vem daqui: nenhum código de cor solto no resto do arquivo.
@@ -22,12 +32,20 @@
   --verde-100: #e8f3ec;
   --verde-50: #f3f9f5;
 
+  /* Acento quente: a areia das praias do lago na seca. Só superfície e traço decorativo,
+     nunca cor de ação; o tom 800 é o único usado em texto (7,5:1 com o branco). */
+  --areia-50: #faf6ee;
+  --areia-100: #f3ead8;
+  --areia-300: #dcc596;
+  --areia-500: #b98a3e;
+  --areia-800: #6e4f1c;
+
   /* Papéis das cores */
   --cor-principal: var(--verde-700);
   --cor-principal-forte: var(--verde-800);
   --cor-principal-suave: var(--verde-100);
   --cor-sobre-principal: #ffffff;
-  --fundo: #f4f6f4;
+  --fundo: #f6f5f1;
   --superficie: #ffffff;
   --superficie-destaque: var(--verde-50);
   --texto: #1f2a24;
@@ -48,6 +66,7 @@
 
   /* Tipografia: escala de tamanhos e pesos */
   --fonte-texto: system-ui, 'Segoe UI', Roboto, Ubuntu, sans-serif;
+  --fonte-titulo: 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --texto-xs: 0.8125rem; /* 13 px */
   --texto-sm: 0.875rem; /* 14 px */
   --texto-base: 1rem; /* 16 px */
@@ -85,6 +104,11 @@
   --sombra-1: 0 1px 2px rgba(15, 61, 32, 0.06), 0 1px 3px rgba(15, 61, 32, 0.08);
   --sombra-2: 0 4px 12px rgba(15, 61, 32, 0.12);
   --sombra-barra: 0 -4px 12px rgba(15, 61, 32, 0.18);
+  --sombra-flutuante: 0 6px 18px rgba(15, 61, 32, 0.1);
+
+  /* Página e movimento */
+  --largura-pagina: 72rem;
+  --transicao: 160ms ease;
 
   color-scheme: light;
   font-family: var(--fonte-texto);
@@ -116,10 +140,17 @@ h3 {
   letter-spacing: -0.01em;
 }
 
+/* Títulos de página e de seção na serifada; só existe o peso 600 (semibold) dela. */
+h1,
+h2 {
+  font-family: var(--fonte-titulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: -0.015em;
+}
+
 h1 {
   margin: 0 0 var(--esp-4);
   font-size: var(--texto-2xl);
-  font-weight: var(--peso-titulo);
 }
 
 @media (min-width: 640px) {
@@ -207,6 +238,8 @@ a:hover {
 }
 
 .marca-nome {
+  font-family: var(--fonte-titulo);
+  font-weight: var(--peso-medio);
   letter-spacing: -0.01em;
 }
 
@@ -472,6 +505,22 @@ a:hover {
 .acesso-apresentacao {
   margin: calc(-1 * var(--esp-2)) 0 var(--esp-5);
   color: var(--texto-suave);
+}
+
+/* Linha d'água no topo do cartão de acesso, sobre a faixa verde. */
+.cartao-acesso {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--borda-suave);
+  padding-top: var(--esp-10);
+}
+
+.linha-dagua-cartao {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 28px;
 }
 
 /* Links abaixo do formulário */
@@ -898,7 +947,7 @@ h2 {
 
 /* Celular estreito: cartões dentro de cartões com menos respiro, para sobrar largura ao texto. */
 @media (max-width: 400px) {
-  .cartao-sugestao,
+  .sugestao,
   .cartao-meu-projeto,
   .bloco-destaque {
     padding: var(--esp-4);
@@ -934,7 +983,6 @@ h2 {
   font: inherit;
 }
 
-.lista-projetos,
 .lista-solicitacoes,
 .lista-simples {
   margin: 0 0 var(--esp-4);
@@ -942,82 +990,67 @@ h2 {
   list-style: none;
 }
 
-.cartao-projeto {
-  padding: var(--esp-4) 0;
-  border-top: 1px solid var(--borda-suave);
-}
-
-.cartao-projeto h2 {
-  margin: 0 0 var(--esp-1);
-  font-size: var(--texto-xl);
-}
-
-.cartao-projeto h3 {
-  margin: var(--esp-4) 0 var(--esp-2);
-  font-size: var(--texto-base);
-}
-
 .projeto-meta {
   margin: 0 0 var(--esp-2);
   color: var(--texto-suave);
 }
 
-/* Sugestões para você: cada projeto é um cartão próprio, com o percentual de compatibilidade
-   como elemento mais forte. O cartão inteiro é clicável pelo link do título (um link só). */
-.sugestoes-explicacao {
-  margin: calc(-1 * var(--esp-2)) 0 var(--esp-5);
-  font-size: var(--texto-sm);
-  color: var(--texto-suave);
-}
-
-.lista-sugestoes {
+/* Cartão de projeto (Sugestões e Projetos): solto na página, sem cartão em volta. Nas
+   sugestões, o anel de compatibilidade é o elemento mais forte. O cartão inteiro é clicável
+   pelo link do título (um link só). */
+.lista-itens {
   display: grid;
   gap: var(--esp-4);
-  margin: 0 0 var(--esp-4);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.cartao-sugestao {
+.item-projeto {
   position: relative;
-  padding: var(--esp-5);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--esp-5);
+  padding: var(--esp-5) var(--esp-6);
   background: var(--superficie);
   border: 1px solid var(--borda-suave);
-  border-left: 4px solid var(--marca-verde);
   border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-1);
   transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    border-color var(--transicao),
+    box-shadow var(--transicao),
+    transform var(--transicao);
 }
 
-.cartao-sugestao:hover {
-  border-color: var(--cor-principal);
-  border-left-color: var(--marca-verde);
-  box-shadow: var(--sombra-2);
+.item-projeto:hover {
+  border-color: var(--verde-200);
+  box-shadow: var(--sombra-flutuante);
+  transform: translateY(-1px);
 }
 
-.cartao-sugestao:focus-within {
+.item-projeto:focus-within {
   outline: 3px solid var(--foco);
   outline-offset: 2px;
 }
 
-.cartao-sugestao h2 {
-  margin: 0 0 var(--esp-1);
-  font-size: var(--texto-lg);
+.item-projeto h2 {
+  margin: 0;
+  font-size: var(--texto-xl);
+  line-height: var(--altura-linha-titulo);
 }
 
-.cartao-sugestao h2 a {
+.item-projeto h2 a {
   color: var(--texto);
   text-decoration: none;
 }
 
-.cartao-sugestao h2 a:hover {
+.item-projeto h2 a:hover {
   color: var(--cor-principal-forte);
   text-decoration: underline;
 }
 
 /* Estende a área de clique do link do título a todo o cartão. */
-.cartao-sugestao h2 a::after {
+.item-projeto h2 a::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1025,41 +1058,117 @@ h2 {
 }
 
 /* O contorno de foco fica no cartão (focus-within), não só no texto do link. */
-.cartao-sugestao h2 a:focus-visible {
+.item-projeto h2 a:focus-visible {
   outline: none;
 }
 
-.cartao-sugestao .etiquetas {
-  margin-bottom: 0;
+/* Anel de compatibilidade: o percentual em serifada no centro. Decorativo; o texto completo
+   ("72% compatível") fica para leitores de tela logo ao lado. */
+.anel-bloco {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-1);
 }
 
-/* Rótulo curto acima de uma lista de etiquetas (a lista já tem o nome acessível). */
-.rotulo-etiquetas {
-  margin: var(--esp-3) 0 var(--esp-2);
+.anel {
+  --percentual: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tamanho-anel, 5.5rem);
+  height: var(--tamanho-anel, 5.5rem);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--superficie) 78%, transparent 79%),
+    conic-gradient(var(--marca-verde) calc(var(--percentual) * 1%), var(--verde-100) 0);
+}
+
+.anel-numero {
+  font-family: var(--fonte-titulo);
+  font-weight: var(--peso-medio);
+  font-size: var(--texto-2xl);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--verde-900);
+}
+
+.anel-rotulo {
   font-size: var(--texto-xs);
-  font-weight: var(--peso-forte);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: var(--peso-medio);
   color: var(--texto-suave);
 }
 
-.compatibilidade-bloco {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--esp-2) var(--esp-4);
-  margin-bottom: var(--esp-3);
+.item-projeto .etiquetas {
+  margin: 0;
 }
 
-.compatibilidade {
-  margin: 0;
-  font-size: var(--texto-2xl);
-  font-weight: var(--peso-titulo);
-  line-height: var(--altura-linha-titulo);
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
-  color: var(--cor-principal-forte);
-  white-space: nowrap;
+/* Linha de informações com ícone (vagas, prazo). */
+.meta-icones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-4);
+  margin: var(--esp-2) 0 var(--esp-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+  color: var(--texto-suave);
+}
+
+.meta-icones li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+}
+
+.icone {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.meta-icones .icone {
+  color: var(--areia-500);
+}
+
+/* Esqueleto do carregamento: a forma do cartão, sem pular o layout quando os dados chegam. */
+.esqueleto {
+  min-height: 8.5rem;
+  background:
+    linear-gradient(90deg, var(--fundo) 0, var(--areia-50) 40%, var(--fundo) 80%) 0 0 / 200% 100%,
+    var(--superficie);
+  animation: esqueleto 1.4s ease-in-out infinite;
+}
+
+@keyframes esqueleto {
+  to {
+    background-position: -200% 0, 0 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .item-projeto {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--esp-3);
+    padding: var(--esp-4);
+  }
+
+  .anel-bloco {
+    flex-direction: row;
+    gap: var(--esp-3);
+  }
+
+  .anel {
+    --tamanho-anel: 4.5rem;
+  }
+
+  .anel-numero {
+    font-size: var(--texto-base);
+  }
+
+  .anel-rotulo {
+    font-size: var(--texto-sm);
+  }
 }
 
 /* Barra de compatibilidade: reforço visual do percentual, que já está escrito ao lado. */
@@ -1316,9 +1425,6 @@ h1 + .situacao {
   font-weight: var(--peso-medio);
 }
 
-.link-voltar::before {
-  content: '←' / '';
-}
 
 .convite-competencias {
   margin-bottom: var(--esp-4);
@@ -1454,4 +1560,468 @@ h1 + .situacao {
   align-items: center;
   gap: var(--esp-2) var(--esp-4);
   margin-bottom: var(--esp-4);
+}
+
+/* =========================================================================================
+   Composição de página (versão final): cabeçalho de página sobre a linha d'água e corpo na
+   largura útil, com duas colunas no desktop. Uma tela entra nesse modelo envolvendo o seu
+   conteúdo em .pagina; as demais continuam no cartão centralizado até serem migradas.
+   ========================================================================================= */
+.conteudo:has(> .pagina) {
+  display: block;
+  padding: 0;
+}
+
+.pagina {
+  width: 100%;
+}
+
+.cabecalho-pagina {
+  position: relative;
+  overflow: hidden;
+  background: var(--areia-50);
+  border-bottom: 1px solid var(--areia-100);
+}
+
+.cabecalho-pagina-conteudo {
+  position: relative;
+  z-index: 1;
+  max-width: var(--largura-pagina);
+  margin: 0 auto;
+  padding: var(--esp-10) var(--esp-6) var(--esp-12);
+}
+
+.cabecalho-pagina .sobretitulo {
+  color: var(--areia-800);
+}
+
+.cabecalho-pagina h1 {
+  margin: 0;
+  font-size: clamp(var(--texto-3xl), 1.2rem + 2.2vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--verde-900);
+}
+
+.cabecalho-pagina-subtitulo {
+  max-width: 40rem;
+  margin: var(--esp-3) 0 0;
+  font-size: var(--texto-lg);
+  color: var(--texto-suave);
+}
+
+.cabecalho-pagina-subtitulo strong {
+  color: var(--texto);
+}
+
+/* A linha d'água: o único ornamento do sistema (docs/design/direcao-visual.md). */
+.linha-dagua {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  display: block;
+  width: 100%;
+  height: 56px;
+}
+
+.linha-dagua-areia {
+  stroke: var(--areia-300);
+}
+
+.linha-dagua-verde {
+  stroke: var(--marca-verde);
+  stroke-opacity: 0.55;
+}
+
+.pagina-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-8);
+  max-width: var(--largura-pagina);
+  margin: 0 auto;
+  padding: var(--esp-8) var(--esp-6) var(--esp-12);
+}
+
+@media (min-width: 960px) {
+  .pagina-corpo-duas-colunas {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+    align-items: start;
+  }
+}
+
+/* Coluna lateral: blocos de contexto, um abaixo do outro, nunca um cartão dentro de outro. */
+.lateral {
+  display: grid;
+  gap: var(--esp-6);
+}
+
+.bloco-lateral {
+  padding: var(--esp-5);
+  background: var(--superficie);
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-lg);
+}
+
+.bloco-lateral > h2 {
+  margin: 0 0 var(--esp-3);
+  font-size: var(--texto-lg);
+}
+
+.bloco-lateral-areia {
+  background: var(--areia-50);
+  border-color: var(--areia-100);
+}
+
+.bloco-lateral p:last-child {
+  margin-bottom: 0;
+}
+
+.formula {
+  margin: var(--esp-3) 0;
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--superficie);
+  border-radius: var(--raio-md);
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  text-align: center;
+  color: var(--verde-900);
+}
+
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--areia-100);
+  border: 1px solid var(--areia-300);
+  color: var(--areia-800);
+  font-weight: var(--peso-forte);
+}
+
+.perfil-resumo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-4);
+}
+
+.perfil-resumo p,
+.perfil-resumo h3 {
+  margin: 0;
+}
+
+@media (max-width: 639px) {
+  .cabecalho-pagina-conteudo {
+    padding: var(--esp-6) var(--esp-4) var(--esp-10);
+  }
+
+  .pagina-corpo {
+    padding: var(--esp-5) var(--esp-4) var(--esp-8);
+  }
+}
+
+/* Quem pediu menos movimento não vê transições nem o esqueleto animado. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Item sem percentual (perfil sem competências): uma coluna só. */
+.item-sem-percentual {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Na lista de sugestões, todas as etiquetas são em comum: tom claro, para o anel continuar
+   sendo o elemento mais forte do cartão. */
+.item-projeto .etiqueta-em-comum {
+  background: var(--verde-50);
+  border-color: var(--verde-200);
+  color: var(--cor-principal-forte);
+}
+
+/* -----------------------------------------------------------------------------------------
+   Peças da versão final usadas pelas demais telas
+   ----------------------------------------------------------------------------------------- */
+
+/* Cabeçalho com ações: textos à esquerda e a ação principal à direita a partir de 640 px. */
+.cabecalho-pagina-conteudo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--esp-4) var(--esp-8);
+}
+
+.cabecalho-pagina-textos {
+  flex: 1 1 28rem;
+  min-width: 0;
+}
+
+.cabecalho-pagina-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.cabecalho-pagina .link-voltar {
+  margin-bottom: var(--esp-2);
+  color: var(--areia-800);
+  text-decoration: none;
+}
+
+.cabecalho-pagina .link-voltar:hover {
+  text-decoration: underline;
+}
+
+.cabecalho-pagina-subtitulo a {
+  font-weight: var(--peso-medio);
+}
+
+.cabecalho-pagina-subtitulo .situacao {
+  margin-left: var(--esp-2);
+  vertical-align: middle;
+}
+
+/* Folha: a superfície do conteúdo principal (formulário, descrição). Uma só por coluna;
+   o que vai dentro dela não ganha outra borda. */
+.folha {
+  padding: var(--esp-6);
+  background: var(--superficie);
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-1);
+}
+
+.folha > h2:first-child {
+  margin-top: 0;
+}
+
+.folha > :last-child {
+  margin-bottom: 0;
+}
+
+.folha h2 {
+  font-size: var(--texto-xl);
+}
+
+/* Projetos: filtros numa coluna estreita à esquerda no desktop, em cima no celular. */
+@media (min-width: 960px) {
+  .pagina-corpo-filtros {
+    grid-template-columns: minmax(15rem, 1fr) minmax(0, 3fr);
+    align-items: start;
+  }
+
+  .pagina-corpo-filtros .busca-de-projetos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pagina-corpo-filtros .busca-de-projetos .botao {
+    margin-top: 0;
+  }
+}
+
+.busca-de-projetos {
+  margin: 0;
+}
+
+.total-de-resultados {
+  margin: 0 0 var(--esp-3);
+  font-size: var(--texto-sm);
+  color: var(--texto-suave);
+}
+
+.item-projeto .sobretitulo {
+  margin-bottom: var(--esp-1);
+}
+
+/* Estado vazio: centralizado, com um trecho curto da linha d'água e a próxima ação. */
+.estado-vazio {
+  display: grid;
+  justify-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-10) var(--esp-6);
+  text-align: center;
+  background: var(--superficie);
+  border: 1px dashed var(--areia-300);
+  border-radius: var(--raio-lg);
+}
+
+.estado-vazio-onda {
+  width: 7.5rem;
+  height: 1.75rem;
+  margin-bottom: var(--esp-2);
+}
+
+.estado-vazio-titulo {
+  max-width: 32rem;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: var(--peso-medio);
+  font-size: var(--texto-xl);
+  line-height: var(--altura-linha-titulo);
+  color: var(--verde-900);
+}
+
+.estado-vazio-texto {
+  max-width: 32rem;
+  margin: 0 0 var(--esp-2);
+  color: var(--texto-suave);
+}
+
+/* Esqueleto genérico (fora da lista de sugestões). */
+.bloco-esqueleto {
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-lg);
+}
+
+/* Meus projetos e Minhas solicitações: cartões soltos na página. A faixa verde no topo de
+   cada cartão sai: a linha d'água já é o ornamento da página. */
+.lista-meus-projetos {
+  margin: 0;
+}
+
+.cartao-meu-projeto {
+  border-top: 1px solid var(--borda-suave);
+  box-shadow: var(--sombra-1);
+}
+
+/* Solicitação dentro do cartão do projeto: fundo, sem segunda borda. */
+.cartao-meu-projeto .lista-solicitacoes .solicitacao-cartao {
+  border: 0;
+  background: var(--areia-50);
+}
+
+.lista-solicitacoes-folha {
+  margin: 0;
+}
+
+.lista-solicitacoes-folha > .solicitacao:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.lista-solicitacoes-folha > .solicitacao:last-child {
+  padding-bottom: 0;
+}
+
+/* Passos numerados da coluna lateral ("Como funciona"). */
+.passos {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+
+.passos li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--esp-3);
+  counter-increment: passo;
+}
+
+.passos li::before {
+  content: counter(passo);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--superficie);
+  border: 1px solid var(--areia-300);
+  font-family: var(--fonte-titulo);
+  font-weight: var(--peso-medio);
+  color: var(--areia-800);
+}
+
+/* Detalhe do projeto: dados principais na coluna lateral. */
+.bloco-lateral .dados-grade {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bloco-lateral .dados-grade > div:last-child:nth-child(odd) {
+  grid-column: auto;
+}
+
+/* Inscrição e ações do autor como blocos da coluna lateral. */
+.lateral > .bloco {
+  margin: 0;
+  padding: var(--esp-5);
+  background: var(--superficie);
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-lg);
+}
+
+.lateral > .bloco-destaque {
+  background: var(--superficie-destaque);
+  border-color: var(--verde-200);
+}
+
+.lateral > .bloco > :last-child {
+  margin-bottom: 0;
+}
+
+.folha .bloco:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 639px) {
+  .folha {
+    padding: var(--esp-5) var(--esp-4);
+  }
+
+  .estado-vazio {
+    padding: var(--esp-8) var(--esp-4);
+  }
+}
+
+.botao .icone {
+  margin-right: var(--esp-2);
+}
+
+.cabecalho-pagina-acoes .botao {
+  width: auto;
+}
+
+/* Folha de leitura (perfil público): linhas curtas, alinhada à esquerda com o cabeçalho. */
+.folha-leitura {
+  max-width: 48rem;
+}
+
+.estado-vazio .botao {
+  width: auto;
+  margin-top: var(--esp-2);
+}
+
+/* Celular: a barra de navegação é fixa no rodapé; as páginas da versão final também
+   reservam o espaço dela (a regra .conteudo:has(> .pagina) zera o padding). */
+@media (max-width: 639px) {
+  .cabecalho-com-navegacao ~ .conteudo:has(> .pagina) {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Título do projeto em Meus projetos: como nos cartões de projeto, na cor do texto e
+   sublinhado só ao passar o mouse. */
+.cartao-meu-projeto h2 a {
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.cartao-meu-projeto h2 a:hover {
+  color: var(--cor-principal-forte);
+  text-decoration: underline;
+}
+
+.bloco-lateral .dados {
+  margin-bottom: 0;
 }

@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom'
 import { ehErroDaApi } from '../shared/api/cliente'
 import { cancelarSolicitacao, listarMinhasSolicitacoes, type MinhaSolicitacao } from '../shared/api/projetos'
 import { Aviso } from '../shared/ui/Aviso'
+import { CabecalhoDePagina } from '../shared/ui/CabecalhoDePagina'
+import { Esqueleto, EstadoVazio } from '../shared/ui/Estados'
 import { useTitulo } from '../shared/ui/titulo'
 import { Situacao } from './componentes'
 import { dataLocal } from './formatos'
@@ -14,23 +16,46 @@ export function MinhasSolicitacoes() {
   const solicitacoes = useQuery({ queryKey: ['minhas-solicitacoes'], queryFn: listarMinhasSolicitacoes })
 
   return (
-    <section className="cartao cartao-largo">
-      <h1>Minhas solicitações</h1>
-      {solicitacoes.isPending && <p role="status">Carregando…</p>}
-      {solicitacoes.isError && <Aviso tipo="erro">{solicitacoes.error.message}</Aviso>}
-      {solicitacoes.isSuccess && solicitacoes.data.length === 0 && (
-        <p>
-          Você ainda não solicitou ingresso em nenhum projeto. <Link to="/projetos">Ver os projetos</Link>
-        </p>
-      )}
-      {solicitacoes.isSuccess && solicitacoes.data.length > 0 && (
-        <ul className="lista-solicitacoes">
-          {solicitacoes.data.map((solicitacao) => (
-            <Item key={solicitacao.id} solicitacao={solicitacao} />
-          ))}
-        </ul>
-      )}
-    </section>
+    <div className="pagina">
+      <CabecalhoDePagina titulo="Minhas solicitações" sobretitulo="Aluno">
+        Os projetos em que você pediu para entrar e a resposta de cada um.
+      </CabecalhoDePagina>
+      <div className="pagina-corpo pagina-corpo-duas-colunas">
+        <section aria-label="Solicitações">
+          {solicitacoes.isPending && <Esqueleto rotulo="Carregando as suas solicitações…" quantidade={2} />}
+          {solicitacoes.isError && <Aviso tipo="erro">{solicitacoes.error.message}</Aviso>}
+          {solicitacoes.isSuccess && solicitacoes.data.length === 0 && (
+            <EstadoVazio
+              titulo="Você ainda não solicitou ingresso em nenhum projeto."
+              acao={
+                <Link to="/" className="botao botao-principal">
+                  Ver as sugestões para você
+                </Link>
+              }
+            >
+              Escolha um projeto que combine com as suas competências e envie uma mensagem ao responsável.
+            </EstadoVazio>
+          )}
+          {solicitacoes.isSuccess && solicitacoes.data.length > 0 && (
+            <ul className="folha lista-solicitacoes lista-solicitacoes-folha">
+              {solicitacoes.data.map((solicitacao) => (
+                <Item key={solicitacao.id} solicitacao={solicitacao} />
+              ))}
+            </ul>
+          )}
+        </section>
+        <aside className="lateral" aria-label="Como funciona">
+          <section className="bloco-lateral bloco-lateral-areia" aria-labelledby="titulo-como-funciona">
+            <h2 id="titulo-como-funciona">Como funciona</h2>
+            <ol className="passos">
+              <li>Você pede para entrar em um projeto, com uma mensagem opcional.</li>
+              <li>O responsável aceita ou recusa. Enquanto ele não responde, você pode desistir.</li>
+              <li>Se for aceito, o contato da equipe aparece na página do projeto.</li>
+            </ol>
+          </section>
+        </aside>
+      </div>
+    </div>
   )
 }
 

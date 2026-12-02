@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { AreaLogada } from './autenticacao/AreaLogada'
 import { Ativacao } from './autenticacao/Ativacao'
 import { Cadastro } from './autenticacao/Cadastro'
@@ -14,6 +14,7 @@ import { PublicarProjeto } from './projetos/PublicarProjeto'
 import { RotaProtegida } from './shared/sessao/RotaProtegida'
 import { SoPara } from './shared/sessao/SoPara'
 import { Layout } from './shared/ui/Layout'
+import { PaginaNaoEncontrada } from './shared/ui/PaginaNaoEncontrada'
 import { useTitulo } from './shared/ui/titulo'
 
 /** Rotas da aplicação, sem o roteador: os testes as montam com um roteador em memória. */
@@ -103,11 +104,5 @@ export function Rotas() {
 
 function NaoEncontrada() {
   useTitulo('Página não encontrada')
-  return (
-    <section className="cartao">
-      <h1>Página não encontrada</h1>
-      <p>O endereço não existe ou mudou.</p>
-      <Link to="/">Ir para o início</Link>
-    </section>
-  )
+  return <PaginaNaoEncontrada mensagem="O endereço não existe ou mudou." />
 }

@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
 import { useMeuPerfil } from '../perfil/consultas'
 import { ListaDeCompetencias, NomeDoCurso } from '../perfil/PerfilPublico'
+import { iniciais } from '../projetos/formatos'
 import { Sugestoes } from '../projetos/Sugestoes'
 import { encerrarTodasAsSessoes, type Conta, type Papel } from '../shared/api/identidade'
 import { useSaida } from '../shared/sessao/saida'
 import { useConta } from '../shared/sessao/sessao'
 import { Aviso } from '../shared/ui/Aviso'
+import { CabecalhoDePagina } from '../shared/ui/CabecalhoDePagina'
 import { useTitulo } from '../shared/ui/titulo'
 
 const NOMES_DOS_PAPEIS: Record<Papel, string> = {
@@ -20,18 +22,65 @@ export function AreaLogada() {
   useTitulo(aluno ? 'Início' : 'Minha conta')
   // Só aparece dentro da RotaProtegida, que já garantiu a conta.
   if (!conta) return null
-  // Aluno: as sugestões são o assunto da página (h1) e a conta vira um cartão secundário (h2).
-  const Titulo = aluno ? 'h2' : 'h1'
+  // Aluno: as sugestões são o assunto da página (h1); a conta e a explicação do cálculo vão
+  // para a coluna lateral, depois da lista (h2).
+  if (aluno) {
+    return (
+      <Sugestoes
+        lateral={
+          <aside className="lateral" aria-label="Sua conta e como calculamos">
+            <section className="bloco-lateral" aria-labelledby="titulo-conta">
+              <h2 id="titulo-conta">Minha conta</h2>
+              <ResumoDoPerfil nivel={3} />
+              <DadosDaConta conta={conta} />
+              <Saida />
+            </section>
+            <ComoCalculamos />
+          </aside>
+        }
+      />
+    )
+  }
   return (
-    <div className="pilha">
-      {aluno && <Sugestoes />}
-      <section className={aluno ? 'cartao cartao-largo cartao-secundario' : 'cartao'} aria-labelledby="titulo-conta">
-        <Titulo id="titulo-conta">Minha conta</Titulo>
-        <ResumoDoPerfil nivel={aluno ? 3 : 2} />
-        <DadosDaConta conta={conta} />
-        <Saida />
-      </section>
+    <div className="pagina">
+      <CabecalhoDePagina idDoTitulo="titulo-conta" titulo="Minha conta" sobretitulo="Início">
+        Seu perfil, os dados da conta e os atalhos para os seus projetos.
+      </CabecalhoDePagina>
+      <div className="pagina-corpo pagina-corpo-duas-colunas">
+        <section className="folha" aria-labelledby="titulo-conta">
+          <ResumoDoPerfil nivel={2} />
+          <DadosDaConta conta={conta} />
+          <Saida />
+        </section>
+        <aside className="lateral" aria-label="Atalhos">
+          <section className="bloco-lateral bloco-lateral-areia" aria-labelledby="titulo-atalhos">
+            <h2 id="titulo-atalhos">Atalhos</h2>
+            <div className="acoes">
+              <Link to="/meus-projetos" className="botao botao-principal">
+                Ver meus projetos
+              </Link>
+              <Link to="/projetos/novo" className="botao botao-secundario">
+                Publicar um projeto
+              </Link>
+            </div>
+          </section>
+        </aside>
+      </div>
     </div>
+  )
+}
+
+/** O cálculo da compatibilidade (coeficiente de Jaccard), com o exemplo do banner. */
+function ComoCalculamos() {
+  return (
+    <section className="bloco-lateral bloco-lateral-areia" aria-labelledby="titulo-calculo">
+      <h2 id="titulo-calculo">Como calculamos</h2>
+      <p className="campo-dica">
+        Competências em comum divididas pelo total de competências diferentes suas e do projeto.
+      </p>
+      <p className="formula">2 em comum ÷ 5 diferentes = 40%</p>
+      <p className="campo-dica">Quanto mais competências você cadastrar, mais precisas ficam as sugestões.</p>
+    </section>
   )
 }
 
@@ -56,8 +105,15 @@ function ResumoDoPerfil({ nivel }: { nivel: 2 | 3 }) {
   }
   return (
     <div className="resumo-perfil">
-      <Nome className="quebra-longa nome-no-resumo">{perfil.data.nomeExibicao}</Nome>
-      <NomeDoCurso curso={perfil.data.curso} />
+      <div className="perfil-resumo">
+        <span className="avatar" aria-hidden="true">
+          {iniciais(perfil.data.nomeExibicao)}
+        </span>
+        <div>
+          <Nome className="quebra-longa nome-no-resumo">{perfil.data.nomeExibicao}</Nome>
+          <NomeDoCurso curso={perfil.data.curso} />
+        </div>
+      </div>
       <ListaDeCompetencias competencias={perfil.data.competencias} />
       <Link to="/perfil">Editar perfil</Link>
     </div>
