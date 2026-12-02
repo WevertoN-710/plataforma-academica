@@ -5,6 +5,7 @@ import { ehErroDaApi, formatarEspera } from '../shared/api/cliente'
 import { entrar, type Conta } from '../shared/api/identidade'
 import { CHAVE_DA_CONTA, useConta } from '../shared/sessao/sessao'
 import { Aviso } from '../shared/ui/Aviso'
+import { LinhaDagua } from '../shared/ui/CabecalhoDePagina'
 import { Campo } from '../shared/ui/Campo'
 import { useTitulo } from '../shared/ui/titulo'
 
@@ -58,6 +59,7 @@ export function Login() {
 
   return (
     <section className="cartao cartao-acesso">
+      <LinhaDagua className="linha-dagua-cartao" />
       <p className="sobretitulo">IFPA · Campus Tucuruí</p>
       <h1>Entrar</h1>
       <p className="acesso-apresentacao">

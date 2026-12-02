@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import type { TipoConta } from '../api/identidade'
+import { PaginaNaoEncontrada } from '../ui/PaginaNaoEncontrada'
 import { useTitulo } from '../ui/titulo'
 import { useConta } from './sessao'
 
@@ -18,10 +18,9 @@ export function SoPara({ tipo, children }: { tipo: TipoConta; children: ReactNod
 function Indisponivel() {
   useTitulo('Página não encontrada')
   return (
-    <section className="cartao">
-      <h1>Página não encontrada</h1>
-      <p>Esta página não está disponível para a sua conta.</p>
-      <Link to="/projetos">Ver os projetos</Link>
-    </section>
+    <PaginaNaoEncontrada
+      mensagem="Esta página não está disponível para a sua conta."
+      link={{ para: '/projetos', texto: 'Ver os projetos' }}
+    />
   )
 }

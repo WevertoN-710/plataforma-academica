@@ -7,6 +7,7 @@ import { encerrarTodasAsSessoes, type Conta, type Papel } from '../shared/api/id
 import { useSaida } from '../shared/sessao/saida'
 import { useConta } from '../shared/sessao/sessao'
 import { Aviso } from '../shared/ui/Aviso'
+import { CabecalhoDePagina } from '../shared/ui/CabecalhoDePagina'
 import { useTitulo } from '../shared/ui/titulo'
 
 const NOMES_DOS_PAPEIS: Record<Papel, string> = {
@@ -41,13 +42,30 @@ export function AreaLogada() {
     )
   }
   return (
-    <div className="pilha">
-      <section className="cartao" aria-labelledby="titulo-conta">
-        <h1 id="titulo-conta">Minha conta</h1>
-        <ResumoDoPerfil nivel={2} />
-        <DadosDaConta conta={conta} />
-        <Saida />
-      </section>
+    <div className="pagina">
+      <CabecalhoDePagina idDoTitulo="titulo-conta" titulo="Minha conta" sobretitulo="Início">
+        Seu perfil, os dados da conta e os atalhos para os seus projetos.
+      </CabecalhoDePagina>
+      <div className="pagina-corpo pagina-corpo-duas-colunas">
+        <section className="folha" aria-labelledby="titulo-conta">
+          <ResumoDoPerfil nivel={2} />
+          <DadosDaConta conta={conta} />
+          <Saida />
+        </section>
+        <aside className="lateral" aria-label="Atalhos">
+          <section className="bloco-lateral bloco-lateral-areia" aria-labelledby="titulo-atalhos">
+            <h2 id="titulo-atalhos">Atalhos</h2>
+            <div className="acoes">
+              <Link to="/meus-projetos" className="botao botao-principal">
+                Ver meus projetos
+              </Link>
+              <Link to="/projetos/novo" className="botao botao-secundario">
+                Publicar um projeto
+              </Link>
+            </div>
+          </section>
+        </aside>
+      </div>
     </div>
   )
 }

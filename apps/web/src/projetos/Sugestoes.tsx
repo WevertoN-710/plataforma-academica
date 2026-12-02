@@ -47,7 +47,7 @@ export function Sugestoes({ lateral }: { lateral?: ReactNode }) {
             </p>
           )}
           {feed.isSuccess && feed.data.itens.length > 0 && (
-            <ul className="lista-sugestoes">
+            <ul className="lista-itens">
               {feed.data.itens.map((sugestao) => (
                 <CartaoDeSugestao key={sugestao.id} sugestao={sugestao} comPercentual={!feed.data.semCompetencias} />
               ))}
@@ -88,10 +88,10 @@ function Esqueleto() {
       <p role="status" className="so-leitor">
         Carregando as sugestões…
       </p>
-      <ul className="lista-sugestoes" aria-hidden="true">
-        <li className="sugestao sugestao-esqueleto" />
-        <li className="sugestao sugestao-esqueleto" />
-        <li className="sugestao sugestao-esqueleto" />
+      <ul className="lista-itens" aria-hidden="true">
+        <li className="item-projeto esqueleto" />
+        <li className="item-projeto esqueleto" />
+        <li className="item-projeto esqueleto" />
       </ul>
     </>
   )
@@ -100,7 +100,7 @@ function Esqueleto() {
 function CartaoDeSugestao({ sugestao, comPercentual }: { sugestao: Sugestao; comPercentual: boolean }) {
   const titulo = `titulo-sugestao-${sugestao.id}`
   return (
-    <li className={comPercentual ? 'sugestao' : 'sugestao sugestao-sem-percentual'} aria-labelledby={titulo}>
+    <li className={comPercentual ? 'item-projeto' : 'item-projeto item-sem-percentual'} aria-labelledby={titulo}>
       {comPercentual && (
         <div className="anel-bloco">
           <p className="so-leitor">{`${sugestao.percentual}% compatível`}</p>

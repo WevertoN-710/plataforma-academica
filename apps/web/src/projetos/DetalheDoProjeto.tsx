@@ -16,6 +16,9 @@ import {
 import { useConta } from '../shared/sessao/sessao'
 import { AreaDeTexto } from '../shared/ui/AreaDeTexto'
 import { Aviso } from '../shared/ui/Aviso'
+import { CabecalhoDePagina } from '../shared/ui/CabecalhoDePagina'
+import { Esqueleto } from '../shared/ui/Estados'
+import { PaginaNaoEncontrada } from '../shared/ui/PaginaNaoEncontrada'
 import { useTitulo } from '../shared/ui/titulo'
 import { CompetenciasDoProjeto, Situacao, SituacaoDoProjeto } from './componentes'
 import { iniciais, textoDasVagas } from './formatos'
@@ -25,23 +28,28 @@ export function DetalheDoProjeto() {
   const projeto = useQuery({ queryKey: ['projeto', id], queryFn: () => buscarProjeto(id) })
   useTitulo(projeto.data ? projeto.data.titulo : 'Projeto')
 
+  if (projeto.isSuccess && projeto.data === null) {
+    return (
+      <PaginaNaoEncontrada
+        titulo="Projeto não encontrado"
+        mensagem="O projeto não existe ou foi removido."
+        link={{ para: '/projetos', texto: 'Ver todos os projetos' }}
+      />
+    )
+  }
+  if (projeto.data) return <Detalhe projeto={projeto.data} />
   return (
-    <section className="cartao cartao-largo">
-      {projeto.isPending && <p role="status">Carregando…</p>}
-      {projeto.isError && <Aviso tipo="erro">{projeto.error.message}</Aviso>}
-      {projeto.isSuccess && projeto.data === null && (
-        <>
-          <h1>Projeto não encontrado</h1>
-          <p>O projeto não existe ou foi removido.</p>
-        </>
-      )}
-      {projeto.data && <Detalhe projeto={projeto.data} />}
-      <Link to="/projetos" className="link-voltar">
-        Ver todos os projetos
-      </Link>
-    </section>
+    <div className="pagina">
+      <CabecalhoDePagina titulo="Projeto" voltar={VOLTAR} />
+      <div className="pagina-corpo">
+        {projeto.isPending && <Esqueleto rotulo="Carregando o projeto…" quantidade={2} />}
+        {projeto.isError && <Aviso tipo="erro">{projeto.error.message}</Aviso>}
+      </div>
+    </div>
   )
 }
+
+const VOLTAR = { para: '/projetos', texto: 'Todos os projetos' }
 
 function Detalhe({ projeto }: { projeto: ProjetoDetalhado }) {
   const { data: conta } = useConta()
@@ -50,62 +58,75 @@ function Detalhe({ projeto }: { projeto: ProjetoDetalhado }) {
   const comuns = projeto.competenciasEmComum.length
 
   return (
-    <>
-      <p className="sobretitulo">
-        <span>{NOMES_DAS_MODALIDADES[projeto.modalidade]}</span>
-        <span aria-hidden="true"> · </span>
-        <span>{projeto.area}</span>
-        {projeto.status === 'ENCERRADA' && <span className="so-leitor"> · Inscrições encerradas</span>}
-      </p>
-      <h1 className="quebra-longa">{projeto.titulo}</h1>
-      <SituacaoDoProjeto encerrado={projeto.status === 'ENCERRADA'} vagasRestantes={projeto.vagasRestantes} />
-      <dl className="dados dados-grade">
-        <div className="dado-destaque">
-          <dt>Vagas</dt>
-          <dd className="numero">{textoDasVagas(projeto.vagasRestantes, projeto.vagas)}</dd>
-        </div>
-        {projeto.inscricoesAte && (
-          <div>
-            <dt>Inscrições até</dt>
-            <dd className="numero">{formatarData(projeto.inscricoesAte)}</dd>
-          </div>
+    <div className="pagina">
+      <CabecalhoDePagina
+        titulo={projeto.titulo}
+        voltar={VOLTAR}
+        sobretitulo={
+          <>
+            <span>{NOMES_DAS_MODALIDADES[projeto.modalidade]}</span>
+            <span aria-hidden="true"> · </span>
+            <span>{projeto.area}</span>
+            {projeto.status === 'ENCERRADA' && <span className="so-leitor"> · Inscrições encerradas</span>}
+          </>
+        }
+      >
+        Publicado por{' '}
+        <Link to={`/perfis/${projeto.autor.usuarioId}`}>{projeto.autor.nomeExibicao ?? 'Servidor'}</Link>
+        {projeto.orientadorNome && projeto.orientadorNome !== projeto.autor.nomeExibicao && (
+          <> · Orientação de {projeto.orientadorNome}</>
         )}
-        <div>
-          <dt>Publicado por</dt>
-          <dd className="quebra-longa">
-            <Link to={`/perfis/${projeto.autor.usuarioId}`}>{projeto.autor.nomeExibicao ?? 'Servidor'}</Link>
-          </dd>
-        </div>
-        {projeto.orientadorNome && (
-          <div>
-            <dt>Orientação</dt>
-            <dd className="quebra-longa">{projeto.orientadorNome}</dd>
-          </div>
-        )}
-      </dl>
-      <p className="texto-livre">{projeto.descricao}</p>
+        <SituacaoDoProjeto encerrado={projeto.status === 'ENCERRADA'} vagasRestantes={projeto.vagasRestantes} />
+      </CabecalhoDePagina>
+      <div className="pagina-corpo pagina-corpo-duas-colunas">
+        <div className="folha">
+          <h2>Sobre o projeto</h2>
+          <p className="texto-livre">{projeto.descricao}</p>
 
-      <h2>Competências exigidas</h2>
-      {aluno && (
-        <div className="resumo-compatibilidade">
-          <p>
-            {comuns === 0
-              ? 'Você ainda não tem nenhuma das competências exigidas no seu perfil.'
-              : `Você tem ${comuns} de ${exigidas} competências exigidas.`}
-          </p>
-          {exigidas > 0 && (
-            <span className="medidor" aria-hidden="true">
-              <span className="medidor-preenchido" style={{ width: `${(comuns / exigidas) * 100}%` }} />
-            </span>
+          <h2>Competências exigidas</h2>
+          {aluno && (
+            <div className="resumo-compatibilidade">
+              <p>
+                {comuns === 0
+                  ? 'Você ainda não tem nenhuma das competências exigidas no seu perfil.'
+                  : `Você tem ${comuns} de ${exigidas} competências exigidas.`}
+              </p>
+              {exigidas > 0 && (
+                <span className="medidor" aria-hidden="true">
+                  <span className="medidor-preenchido" style={{ width: `${(comuns / exigidas) * 100}%` }} />
+                </span>
+              )}
+            </div>
           )}
+          {/* O destaque "você tem" só faz sentido para quem pode se candidatar. */}
+          <CompetenciasDoProjeto
+            competencias={projeto.competencias}
+            emComum={aluno ? projeto.competenciasEmComum : []}
+          />
+          {projeto.meuPapel && <Equipe projetoId={projeto.id} />}
         </div>
-      )}
-      <CompetenciasDoProjeto competencias={projeto.competencias} emComum={projeto.competenciasEmComum} />
 
-      {aluno && !projeto.meuPapel && <Solicitar projeto={projeto} />}
-      {projeto.meuPapel === 'AUTOR' && <AcoesDoAutor projeto={projeto} />}
-      {projeto.meuPapel && <Equipe projetoId={projeto.id} />}
-    </>
+        <aside className="lateral" aria-label="Vagas e inscrição">
+          <section className="bloco-lateral" aria-labelledby="titulo-vagas">
+            <h2 id="titulo-vagas">Vagas e prazo</h2>
+            <dl className="dados dados-grade">
+              <div className="dado-destaque">
+                <dt>Vagas</dt>
+                <dd className="numero">{textoDasVagas(projeto.vagasRestantes, projeto.vagas)}</dd>
+              </div>
+              {projeto.inscricoesAte && (
+                <div>
+                  <dt>Inscrições até</dt>
+                  <dd className="numero">{formatarData(projeto.inscricoesAte)}</dd>
+                </div>
+              )}
+            </dl>
+          </section>
+          {aluno && !projeto.meuPapel && <Solicitar projeto={projeto} />}
+          {projeto.meuPapel === 'AUTOR' && <AcoesDoAutor projeto={projeto} />}
+        </aside>
+      </div>
+    </div>
   )
 }
 

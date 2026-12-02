@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { ativarConta } from '../shared/api/identidade'
 import { Aviso } from '../shared/ui/Aviso'
+import { LinhaDagua } from '../shared/ui/CabecalhoDePagina'
 import { useTitulo } from '../shared/ui/titulo'
 import { FormularioDeNovaSenha } from './NovaSenha'
 import { useTokenDoFragmento } from './tokenDoFragmento'
@@ -11,7 +12,9 @@ export function Ativacao() {
   const [token, descartarToken] = useTokenDoFragmento()
 
   return (
-    <section className="cartao">
+    <section className="cartao cartao-acesso">
+      <LinhaDagua className="linha-dagua-cartao" />
+      <p className="sobretitulo">IFPA · Campus Tucuruí</p>
       <h1>Ativar conta</h1>
       {token === null ? (
         <>

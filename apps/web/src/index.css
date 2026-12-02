@@ -507,6 +507,22 @@ a:hover {
   color: var(--texto-suave);
 }
 
+/* Linha d'água no topo do cartão de acesso, sobre a faixa verde. */
+.cartao-acesso {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--borda-suave);
+  padding-top: var(--esp-10);
+}
+
+.linha-dagua-cartao {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 28px;
+}
+
 /* Links abaixo do formulário */
 .links-secundarios {
   display: flex;
@@ -967,7 +983,6 @@ h2 {
   font: inherit;
 }
 
-.lista-projetos,
 .lista-solicitacoes,
 .lista-simples {
   margin: 0 0 var(--esp-4);
@@ -975,30 +990,15 @@ h2 {
   list-style: none;
 }
 
-.cartao-projeto {
-  padding: var(--esp-4) 0;
-  border-top: 1px solid var(--borda-suave);
-}
-
-.cartao-projeto h2 {
-  margin: 0 0 var(--esp-1);
-  font-size: var(--texto-xl);
-}
-
-.cartao-projeto h3 {
-  margin: var(--esp-4) 0 var(--esp-2);
-  font-size: var(--texto-base);
-}
-
 .projeto-meta {
   margin: 0 0 var(--esp-2);
   color: var(--texto-suave);
 }
 
-/* Sugestões para você: cada projeto é um cartão solto na página (sem cartão em volta), com o
-   anel de compatibilidade como elemento mais forte. O cartão inteiro é clicável pelo link do
-   título (um link só). */
-.lista-sugestoes {
+/* Cartão de projeto (Sugestões e Projetos): solto na página, sem cartão em volta. Nas
+   sugestões, o anel de compatibilidade é o elemento mais forte. O cartão inteiro é clicável
+   pelo link do título (um link só). */
+.lista-itens {
   display: grid;
   gap: var(--esp-4);
   margin: 0;
@@ -1006,7 +1006,7 @@ h2 {
   list-style: none;
 }
 
-.sugestao {
+.item-projeto {
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1022,35 +1022,35 @@ h2 {
     transform var(--transicao);
 }
 
-.sugestao:hover {
+.item-projeto:hover {
   border-color: var(--verde-200);
   box-shadow: var(--sombra-flutuante);
   transform: translateY(-1px);
 }
 
-.sugestao:focus-within {
+.item-projeto:focus-within {
   outline: 3px solid var(--foco);
   outline-offset: 2px;
 }
 
-.sugestao h2 {
+.item-projeto h2 {
   margin: 0;
   font-size: var(--texto-xl);
   line-height: var(--altura-linha-titulo);
 }
 
-.sugestao h2 a {
+.item-projeto h2 a {
   color: var(--texto);
   text-decoration: none;
 }
 
-.sugestao h2 a:hover {
+.item-projeto h2 a:hover {
   color: var(--cor-principal-forte);
   text-decoration: underline;
 }
 
 /* Estende a área de clique do link do título a todo o cartão. */
-.sugestao h2 a::after {
+.item-projeto h2 a::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1058,7 +1058,7 @@ h2 {
 }
 
 /* O contorno de foco fica no cartão (focus-within), não só no texto do link. */
-.sugestao h2 a:focus-visible {
+.item-projeto h2 a:focus-visible {
   outline: none;
 }
 
@@ -1099,7 +1099,7 @@ h2 {
   color: var(--texto-suave);
 }
 
-.sugestao .etiquetas {
+.item-projeto .etiquetas {
   margin: 0;
 }
 
@@ -1132,7 +1132,7 @@ h2 {
 }
 
 /* Esqueleto do carregamento: a forma do cartão, sem pular o layout quando os dados chegam. */
-.sugestao-esqueleto {
+.esqueleto {
   min-height: 8.5rem;
   background:
     linear-gradient(90deg, var(--fundo) 0, var(--areia-50) 40%, var(--fundo) 80%) 0 0 / 200% 100%,
@@ -1147,7 +1147,7 @@ h2 {
 }
 
 @media (max-width: 639px) {
-  .sugestao {
+  .item-projeto {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--esp-3);
     padding: var(--esp-4);
@@ -1425,9 +1425,6 @@ h1 + .situacao {
   font-weight: var(--peso-medio);
 }
 
-.link-voltar::before {
-  content: '←' / '';
-}
 
 .convite-competencias {
   margin-bottom: var(--esp-4);
@@ -1737,15 +1734,294 @@ h1 + .situacao {
   }
 }
 
-/* Sugestão sem percentual (perfil sem competências): uma coluna só. */
-.sugestao-sem-percentual {
+/* Item sem percentual (perfil sem competências): uma coluna só. */
+.item-sem-percentual {
   grid-template-columns: minmax(0, 1fr);
 }
 
 /* Na lista de sugestões, todas as etiquetas são em comum: tom claro, para o anel continuar
    sendo o elemento mais forte do cartão. */
-.sugestao .etiqueta-em-comum {
+.item-projeto .etiqueta-em-comum {
   background: var(--verde-50);
   border-color: var(--verde-200);
   color: var(--cor-principal-forte);
+}
+
+/* -----------------------------------------------------------------------------------------
+   Peças da versão final usadas pelas demais telas
+   ----------------------------------------------------------------------------------------- */
+
+/* Cabeçalho com ações: textos à esquerda e a ação principal à direita a partir de 640 px. */
+.cabecalho-pagina-conteudo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--esp-4) var(--esp-8);
+}
+
+.cabecalho-pagina-textos {
+  flex: 1 1 28rem;
+  min-width: 0;
+}
+
+.cabecalho-pagina-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.cabecalho-pagina .link-voltar {
+  margin-bottom: var(--esp-2);
+  color: var(--areia-800);
+  text-decoration: none;
+}
+
+.cabecalho-pagina .link-voltar:hover {
+  text-decoration: underline;
+}
+
+.cabecalho-pagina-subtitulo a {
+  font-weight: var(--peso-medio);
+}
+
+.cabecalho-pagina-subtitulo .situacao {
+  margin-left: var(--esp-2);
+  vertical-align: middle;
+}
+
+/* Folha: a superfície do conteúdo principal (formulário, descrição). Uma só por coluna;
+   o que vai dentro dela não ganha outra borda. */
+.folha {
+  padding: var(--esp-6);
+  background: var(--superficie);
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-1);
+}
+
+.folha > h2:first-child {
+  margin-top: 0;
+}
+
+.folha > :last-child {
+  margin-bottom: 0;
+}
+
+.folha h2 {
+  font-size: var(--texto-xl);
+}
+
+/* Projetos: filtros numa coluna estreita à esquerda no desktop, em cima no celular. */
+@media (min-width: 960px) {
+  .pagina-corpo-filtros {
+    grid-template-columns: minmax(15rem, 1fr) minmax(0, 3fr);
+    align-items: start;
+  }
+
+  .pagina-corpo-filtros .busca-de-projetos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pagina-corpo-filtros .busca-de-projetos .botao {
+    margin-top: 0;
+  }
+}
+
+.busca-de-projetos {
+  margin: 0;
+}
+
+.total-de-resultados {
+  margin: 0 0 var(--esp-3);
+  font-size: var(--texto-sm);
+  color: var(--texto-suave);
+}
+
+.item-projeto .sobretitulo {
+  margin-bottom: var(--esp-1);
+}
+
+/* Estado vazio: centralizado, com um trecho curto da linha d'água e a próxima ação. */
+.estado-vazio {
+  display: grid;
+  justify-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-10) var(--esp-6);
+  text-align: center;
+  background: var(--superficie);
+  border: 1px dashed var(--areia-300);
+  border-radius: var(--raio-lg);
+}
+
+.estado-vazio-onda {
+  width: 7.5rem;
+  height: 1.75rem;
+  margin-bottom: var(--esp-2);
+}
+
+.estado-vazio-titulo {
+  max-width: 32rem;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: var(--peso-medio);
+  font-size: var(--texto-xl);
+  line-height: var(--altura-linha-titulo);
+  color: var(--verde-900);
+}
+
+.estado-vazio-texto {
+  max-width: 32rem;
+  margin: 0 0 var(--esp-2);
+  color: var(--texto-suave);
+}
+
+/* Esqueleto genérico (fora da lista de sugestões). */
+.bloco-esqueleto {
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-lg);
+}
+
+/* Meus projetos e Minhas solicitações: cartões soltos na página. A faixa verde no topo de
+   cada cartão sai: a linha d'água já é o ornamento da página. */
+.lista-meus-projetos {
+  margin: 0;
+}
+
+.cartao-meu-projeto {
+  border-top: 1px solid var(--borda-suave);
+  box-shadow: var(--sombra-1);
+}
+
+/* Solicitação dentro do cartão do projeto: fundo, sem segunda borda. */
+.cartao-meu-projeto .lista-solicitacoes .solicitacao-cartao {
+  border: 0;
+  background: var(--areia-50);
+}
+
+.lista-solicitacoes-folha {
+  margin: 0;
+}
+
+.lista-solicitacoes-folha > .solicitacao:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.lista-solicitacoes-folha > .solicitacao:last-child {
+  padding-bottom: 0;
+}
+
+/* Passos numerados da coluna lateral ("Como funciona"). */
+.passos {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+
+.passos li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--esp-3);
+  counter-increment: passo;
+}
+
+.passos li::before {
+  content: counter(passo);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--superficie);
+  border: 1px solid var(--areia-300);
+  font-family: var(--fonte-titulo);
+  font-weight: var(--peso-medio);
+  color: var(--areia-800);
+}
+
+/* Detalhe do projeto: dados principais na coluna lateral. */
+.bloco-lateral .dados-grade {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bloco-lateral .dados-grade > div:last-child:nth-child(odd) {
+  grid-column: auto;
+}
+
+/* Inscrição e ações do autor como blocos da coluna lateral. */
+.lateral > .bloco {
+  margin: 0;
+  padding: var(--esp-5);
+  background: var(--superficie);
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-lg);
+}
+
+.lateral > .bloco-destaque {
+  background: var(--superficie-destaque);
+  border-color: var(--verde-200);
+}
+
+.lateral > .bloco > :last-child {
+  margin-bottom: 0;
+}
+
+.folha .bloco:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 639px) {
+  .folha {
+    padding: var(--esp-5) var(--esp-4);
+  }
+
+  .estado-vazio {
+    padding: var(--esp-8) var(--esp-4);
+  }
+}
+
+.botao .icone {
+  margin-right: var(--esp-2);
+}
+
+.cabecalho-pagina-acoes .botao {
+  width: auto;
+}
+
+/* Folha de leitura (perfil público): linhas curtas, alinhada à esquerda com o cabeçalho. */
+.folha-leitura {
+  max-width: 48rem;
+}
+
+.estado-vazio .botao {
+  width: auto;
+  margin-top: var(--esp-2);
+}
+
+/* Celular: a barra de navegação é fixa no rodapé; as páginas da versão final também
+   reservam o espaço dela (a regra .conteudo:has(> .pagina) zera o padding). */
+@media (max-width: 639px) {
+  .cabecalho-com-navegacao ~ .conteudo:has(> .pagina) {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Título do projeto em Meus projetos: como nos cartões de projeto, na cor do texto e
+   sublinhado só ao passar o mouse. */
+.cartao-meu-projeto h2 a {
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.cartao-meu-projeto h2 a:hover {
+  color: var(--cor-principal-forte);
+  text-decoration: underline;
+}
+
+.bloco-lateral .dados {
+  margin-bottom: 0;
 }
