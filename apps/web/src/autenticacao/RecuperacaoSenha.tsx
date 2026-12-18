@@ -5,6 +5,7 @@ import { ehErroDaApi } from '../shared/api/cliente'
 import { confirmarRecuperacao, solicitarRecuperacao } from '../shared/api/identidade'
 import { CHAVE_DA_CONTA } from '../shared/sessao/sessao'
 import { Aviso } from '../shared/ui/Aviso'
+import { LinhaDagua } from '../shared/ui/CabecalhoDePagina'
 import { Campo } from '../shared/ui/Campo'
 import { useTitulo } from '../shared/ui/titulo'
 import { FormularioDeNovaSenha } from './NovaSenha'
@@ -16,7 +17,9 @@ export function RecuperacaoSenha() {
   const [linkRecusado, setLinkRecusado] = useState(false)
 
   return (
-    <section className="cartao">
+    <section className="cartao cartao-acesso">
+      <LinhaDagua className="linha-dagua-cartao" />
+      <p className="sobretitulo">IFPA · Campus Tucuruí</p>
       <h1>Recuperar senha</h1>
       {token === null ? (
         <PedidoDeLink linkRecusado={linkRecusado} />

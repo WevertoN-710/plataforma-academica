@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ehErroDaApi } from '../shared/api/cliente'
 import { cadastrarAluno, cadastrarServidor } from '../shared/api/identidade'
 import { Aviso } from '../shared/ui/Aviso'
+import { LinhaDagua } from '../shared/ui/CabecalhoDePagina'
 import { Campo, type PropsDoCampo } from '../shared/ui/Campo'
 import { useTitulo } from '../shared/ui/titulo'
 
@@ -35,6 +36,7 @@ export function Cadastro() {
 
   return (
     <section className="cartao cartao-acesso">
+      <LinhaDagua className="linha-dagua-cartao" />
       <p className="sobretitulo">IFPA · Campus Tucuruí</p>
       <h1>Criar conta</h1>
       <div role="tablist" aria-label="Tipo de conta" className="abas" onKeyDown={aoTeclar}>

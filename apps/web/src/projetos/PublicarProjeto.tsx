@@ -17,6 +17,7 @@ import {
 } from '../shared/api/projetos'
 import { AreaDeTexto } from '../shared/ui/AreaDeTexto'
 import { Aviso } from '../shared/ui/Aviso'
+import { CabecalhoDePagina } from '../shared/ui/CabecalhoDePagina'
 import { Campo } from '../shared/ui/Campo'
 import { Selecao } from '../shared/ui/Selecao'
 import { useTitulo } from '../shared/ui/titulo'
@@ -107,87 +108,105 @@ export function PublicarProjeto() {
   }
 
   return (
-    <section className="cartao cartao-largo">
-      <h1>Publicar projeto</h1>
-      <form onSubmit={aoEnviar} noValidate>
-        {erro && <Aviso tipo="erro">{erro}</Aviso>}
-        <Campo rotulo="Título" required valor={titulo} aoMudar={setTitulo} erro={erros.titulo} />
-        <AreaDeTexto
-          rotulo="Descrição"
-          required
-          rows={6}
-          valor={descricao}
-          aoMudar={setDescricao}
-          erro={erros.descricao}
-          dica={
-            <span className={caracteresDaDescricao > DESCRICAO_MAXIMA ? 'contador-excedido' : undefined}>
-              {caracteresDaDescricao} de {DESCRICAO_MAXIMA} caracteres
-            </span>
-          }
-        />
-        <Selecao
-          rotulo="Modalidade"
-          required
-          valor={modalidade}
-          aoMudar={(valor) => setModalidade(valor as Modalidade | '')}
-          erro={erros.modalidade}
-        >
-          <option value="">Escolha a modalidade</option>
-          <option value="PESQUISA">Pesquisa</option>
-          <option value="EXTENSAO">Extensão</option>
-        </Selecao>
-        <Selecao rotulo="Área" required valor={area} aoMudar={setArea} erro={erros.area}>
-          <option value="">{areas.isPending ? 'Carregando…' : 'Escolha a área'}</option>
-          {areas.data?.map((nome) => (
-            <option key={nome} value={nome}>
-              {nome}
-            </option>
-          ))}
-        </Selecao>
-        <Campo
-          rotulo="Orientador ou orientadora (opcional)"
-          valor={orientador}
-          aoMudar={setOrientador}
-          erro={erros.orientador}
-          autoComplete="off"
-        />
-        <Campo
-          rotulo="Vagas"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={VAGAS_MAXIMAS}
-          required
-          valor={vagas}
-          aoMudar={setVagas}
-          erro={erros.vagas}
-          dica="Quantos alunos podem entrar na equipe. Você não ocupa vaga."
-        />
-        <Campo
-          rotulo="Inscrições até (opcional)"
-          type="date"
-          valor={prazo}
-          aoMudar={setPrazo}
-          dica="Último dia para os alunos solicitarem. Sem data, fica aberto até você encerrar."
-        />
-        <SeletorDeCompetencias
-          rotulo="Competências exigidas"
-          limite={MAXIMO_DE_COMPETENCIAS_DO_PROJETO}
-          selecionadas={competencias}
-          aoMudar={setCompetencias}
-        />
-        {erros.competencias && (
-          <p className="campo-erro" role="alert">
-            {erros.competencias}
-          </p>
-        )}
-        <div className="acoes">
-          <button type="submit" className="botao botao-principal" disabled={enviando}>
-            {enviando ? 'Publicando…' : 'Publicar projeto'}
-          </button>
-          <Link to="/meus-projetos">Voltar para meus projetos</Link>
-        </div>
-      </form>
-    </section>
+    <div className="pagina">
+      <CabecalhoDePagina
+        titulo="Publicar projeto"
+        sobretitulo="Servidor"
+        voltar={{ para: '/meus-projetos', texto: 'Meus projetos' }}
+      >
+        Os alunos com competências em comum vão ver o projeto nas sugestões, do mais ao menos compatível.
+      </CabecalhoDePagina>
+      <div className="pagina-corpo pagina-corpo-duas-colunas">
+        <form className="folha" onSubmit={aoEnviar} noValidate>
+          {erro && <Aviso tipo="erro">{erro}</Aviso>}
+          <Campo rotulo="Título" required valor={titulo} aoMudar={setTitulo} erro={erros.titulo} />
+          <AreaDeTexto
+            rotulo="Descrição"
+            required
+            rows={6}
+            valor={descricao}
+            aoMudar={setDescricao}
+            erro={erros.descricao}
+            dica={
+              <span className={caracteresDaDescricao > DESCRICAO_MAXIMA ? 'contador-excedido' : undefined}>
+                {caracteresDaDescricao} de {DESCRICAO_MAXIMA} caracteres
+              </span>
+            }
+          />
+          <Selecao
+            rotulo="Modalidade"
+            required
+            valor={modalidade}
+            aoMudar={(valor) => setModalidade(valor as Modalidade | '')}
+            erro={erros.modalidade}
+          >
+            <option value="">Escolha a modalidade</option>
+            <option value="PESQUISA">Pesquisa</option>
+            <option value="EXTENSAO">Extensão</option>
+          </Selecao>
+          <Selecao rotulo="Área" required valor={area} aoMudar={setArea} erro={erros.area}>
+            <option value="">{areas.isPending ? 'Carregando…' : 'Escolha a área'}</option>
+            {areas.data?.map((nome) => (
+              <option key={nome} value={nome}>
+                {nome}
+              </option>
+            ))}
+          </Selecao>
+          <Campo
+            rotulo="Orientador ou orientadora (opcional)"
+            valor={orientador}
+            aoMudar={setOrientador}
+            erro={erros.orientador}
+            autoComplete="off"
+          />
+          <Campo
+            rotulo="Vagas"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={VAGAS_MAXIMAS}
+            required
+            valor={vagas}
+            aoMudar={setVagas}
+            erro={erros.vagas}
+            dica="Quantos alunos podem entrar na equipe. Você não ocupa vaga."
+          />
+          <Campo
+            rotulo="Inscrições até (opcional)"
+            type="date"
+            valor={prazo}
+            aoMudar={setPrazo}
+            dica="Último dia para os alunos solicitarem. Sem data, fica aberto até você encerrar."
+          />
+          <SeletorDeCompetencias
+            rotulo="Competências exigidas"
+            limite={MAXIMO_DE_COMPETENCIAS_DO_PROJETO}
+            selecionadas={competencias}
+            aoMudar={setCompetencias}
+          />
+          {erros.competencias && (
+            <p className="campo-erro" role="alert">
+              {erros.competencias}
+            </p>
+          )}
+          <div className="acoes">
+            <button type="submit" className="botao botao-principal" disabled={enviando}>
+              {enviando ? 'Publicando…' : 'Publicar projeto'}
+            </button>
+            <Link to="/meus-projetos">Voltar para meus projetos</Link>
+          </div>
+        </form>
+        <aside className="lateral" aria-label="Dicas">
+          <section className="bloco-lateral bloco-lateral-areia" aria-labelledby="titulo-dicas">
+            <h2 id="titulo-dicas">Para o projeto chegar a quem precisa</h2>
+            <ol className="passos">
+              <li>Escolha as competências que a equipe realmente vai usar. São elas que calculam a compatibilidade.</li>
+              <li>Na descrição, diga o que os alunos vão fazer e quanto tempo por semana o projeto pede.</li>
+              <li>Sem prazo, as inscrições ficam abertas até você encerrar na página do projeto.</li>
+            </ol>
+          </section>
+        </aside>
+      </div>
+    </div>
   )
 }

@@ -12,6 +12,8 @@ import {
   type SolicitacaoRecebida,
 } from '../shared/api/projetos'
 import { Aviso } from '../shared/ui/Aviso'
+import { CabecalhoDePagina } from '../shared/ui/CabecalhoDePagina'
+import { Esqueleto, EstadoVazio } from '../shared/ui/Estados'
 import { useTitulo } from '../shared/ui/titulo'
 import { CompetenciasDoProjeto, SituacaoDoProjeto } from './componentes'
 import { dataLocal, iniciais, textoDasVagas } from './formatos'
@@ -21,24 +23,59 @@ export function MeusProjetos() {
   useTitulo('Meus projetos')
   const projetos = useQuery({ queryKey: ['meus-projetos'], queryFn: listarMeusProjetos })
 
+  const pendentes = projetos.data?.reduce((total, projeto) => total + projeto.pendentes, 0) ?? 0
+
   return (
-    <section className="cartao cartao-largo">
-      <h1>Meus projetos</h1>
-      {projetos.isPending && <p role="status">Carregando…</p>}
-      {projetos.isError && <Aviso tipo="erro">{projetos.error.message}</Aviso>}
-      {projetos.isSuccess && projetos.data.length === 0 && (
-        <p>
-          Você ainda não publicou nenhum projeto. <Link to="/projetos/novo">Publicar projeto</Link>
-        </p>
-      )}
-      {projetos.isSuccess && projetos.data.length > 0 && (
-        <ul className="lista-meus-projetos">
-          {projetos.data.map((projeto) => (
-            <ProjetoPublicado key={projeto.id} projeto={projeto} />
-          ))}
-        </ul>
-      )}
-    </section>
+    <div className="pagina">
+      <CabecalhoDePagina
+        titulo="Meus projetos"
+        sobretitulo="Servidor"
+        acoes={
+          <Link to="/projetos/novo" className="botao botao-principal">
+            Publicar projeto
+          </Link>
+        }
+      >
+        {projetos.isSuccess && projetos.data.length > 0 ? (
+          <>
+            <strong>
+              {pendentes === 0
+                ? 'Nenhuma solicitação esperando resposta'
+                : pendentes === 1
+                  ? '1 solicitação esperando resposta'
+                  : `${pendentes} solicitações esperando resposta`}
+            </strong>{' '}
+            nos projetos que você publicou.
+          </>
+        ) : (
+          'Os projetos que você publicou e as solicitações de cada um.'
+        )}
+      </CabecalhoDePagina>
+      <div className="pagina-corpo">
+        {projetos.isPending && <Esqueleto rotulo="Carregando os seus projetos…" quantidade={2} />}
+        {projetos.isError && <Aviso tipo="erro">{projetos.error.message}</Aviso>}
+        {projetos.isSuccess && projetos.data.length === 0 && (
+          <EstadoVazio
+            titulo="Você ainda não publicou nenhum projeto."
+            acao={
+              <Link to="/projetos/novo" className="botao botao-principal">
+                Publicar o primeiro projeto
+              </Link>
+            }
+          >
+            Publique um projeto de pesquisa ou extensão e os alunos com as competências certas vão vê-lo
+            nas sugestões.
+          </EstadoVazio>
+        )}
+        {projetos.isSuccess && projetos.data.length > 0 && (
+          <ul className="lista-meus-projetos">
+            {projetos.data.map((projeto) => (
+              <ProjetoPublicado key={projeto.id} projeto={projeto} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   )
 }
 
