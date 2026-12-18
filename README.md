@@ -1,4 +1,4 @@
-\# Plataforma — Rede Acadêmica Colaborativa
+# MergeP2P — Rede Acadêmica Colaborativa
 
 
 

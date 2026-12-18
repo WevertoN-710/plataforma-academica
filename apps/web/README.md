@@ -1,4 +1,4 @@
-# web — Rede Acadêmica Colaborativa
+# web — MergeP2P
 
 Frontend da plataforma (React, TypeScript, Vite). Fala com a API em `apps/api` pelo
 proxy do Vite (`/api` → `http://localhost:8080`). A sessão vive em cookie `HttpOnly`;
