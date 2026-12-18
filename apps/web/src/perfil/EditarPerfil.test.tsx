@@ -4,7 +4,24 @@ import { describe, expect, it } from 'vitest'
 import { renderizarEm, resposta, simularApi } from '../test/utilitarios'
 
 const ALUNO = { id: 'u1', tipoConta: 'ALUNO', papeis: [], matricula: '202499900001', perfilCompleto: true }
-const BCC = { id: 'c1', nome: 'Bacharelado em Ciência da Computação', nivel: 'SUPERIOR' }
+const BCC = {
+  id: 'c1',
+  nome: 'Bacharelado em Ciência da Computação',
+  nivel: 'SUPERIOR',
+  nomeExibicao: 'Bacharelado em Ciência da Computação',
+}
+const ELETRO_INTEGRADO = {
+  id: 'c2',
+  nome: 'Eletrotécnica',
+  nivel: 'TECNICO_INTEGRADO',
+  nomeExibicao: 'Eletrotécnica (Técnico Integrado)',
+}
+const ELETRO_SUBSEQUENTE = {
+  id: 'c3',
+  nome: 'Eletrotécnica',
+  nivel: 'TECNICO_SUBSEQUENTE',
+  nomeExibicao: 'Eletrotécnica (Técnico Subsequente)',
+}
 
 function competencia(indice: number) {
   return { id: `k${indice}`, nome: `Competência ${indice}`, area: 'Computação' }
@@ -107,6 +124,27 @@ describe('edição do perfil', () => {
     expect(envios[1].corpo).toEqual({ competencias: ['java'] })
   })
 
+  it('separa os cursos por nível e diferencia as duas Eletrotécnicas', async () => {
+    simularApi({
+      'GET /api/v1/me': () => resposta(200, { ...ALUNO, perfilCompleto: false }),
+      'GET /api/v1/me/perfil': () => resposta(404),
+      'GET /api/v1/cursos': () => resposta(200, [BCC, ELETRO_INTEGRADO, ELETRO_SUBSEQUENTE]),
+    })
+    renderizarEm('/perfil')
+    const usuario = userEvent.setup()
+
+    const subsequente = await screen.findByRole('option', { name: 'Eletrotécnica (Técnico Subsequente)' })
+    expect(subsequente.closest('optgroup')?.label).toBe('Técnico subsequente')
+    const integrado = screen.getByRole('option', { name: 'Eletrotécnica (Técnico Integrado)' })
+    expect(integrado.closest('optgroup')?.label).toBe('Técnico integrado')
+    expect(screen.getByRole('option', { name: BCC.nome }).closest('optgroup')?.label).toBe('Superior')
+
+    await usuario.selectOptions(screen.getByLabelText('Curso'), ELETRO_SUBSEQUENTE.id)
+    expect((screen.getByLabelText('Curso') as HTMLSelectElement).selectedOptions[0].textContent).toBe(
+      'Eletrotécnica (Técnico Subsequente)',
+    )
+  })
+
   it('aluno sem curso não envia', async () => {
     const chamadas = simularApi({
       'GET /api/v1/me': () => resposta(200, { ...ALUNO, perfilCompleto: false }),
@@ -143,6 +181,23 @@ describe('perfil de outra pessoa', () => {
     expect(screen.getByText('<img src=x onerror=alert(1)>')).toBeTruthy()
     expect(document.querySelector('img[src="x"]')).toBeNull()
     expect(screen.getByText('Java')).toBeTruthy()
+  })
+
+  it('mostra o curso técnico com o nível', async () => {
+    simularApi({
+      'GET /api/v1/me': () => resposta(200, ALUNO),
+      'GET /api/v1/perfis/u3': () =>
+        resposta(200, {
+          usuarioId: 'u3',
+          nomeExibicao: 'Rui',
+          curso: ELETRO_SUBSEQUENTE,
+          apresentacao: null,
+          competencias: [],
+        }),
+    })
+    renderizarEm('/perfis/u3')
+
+    expect(await screen.findByText('Eletrotécnica (Técnico Subsequente)')).toBeTruthy()
   })
 
   it('404 mostra perfil não encontrado', async () => {

@@ -26,7 +26,8 @@ public class Curso {
     @Column(nullable = false)
     private NivelCurso nivel;
 
-    /** Os 3 dígitos do curso na matrícula; nulo quando não se sabe. */
+    /** Os 3 dígitos do curso na matrícula. */
+    @Column(nullable = false)
     private String codigo;
 
     protected Curso() {
@@ -46,5 +47,14 @@ public class Curso {
 
     public String getCodigo() {
         return codigo;
+    }
+
+    /**
+     * Nome para a tela. Os cursos técnicos levam o nível entre parênteses, porque o nome
+     * sozinho não diz o nível e Eletrotécnica existe nos dois: "Eletrotécnica (Técnico
+     * Subsequente)". Os superiores já dizem o grau no nome.
+     */
+    public String nomeParaExibicao() {
+        return nivel == NivelCurso.SUPERIOR ? nome : nome + " (" + nivel.rotulo() + ")";
     }
 }

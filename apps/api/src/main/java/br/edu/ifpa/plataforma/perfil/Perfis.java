@@ -69,7 +69,7 @@ public class Perfis {
             idsDeCompetencias.addAll(perfil.getCompetencias());
         }
         Map<UUID, String> nomesDosCursos = cursos.findAllById(idsDeCursos).stream()
-                .collect(Collectors.toMap(Curso::getId, Curso::getNome));
+                .collect(Collectors.toMap(Curso::getId, Curso::nomeParaExibicao));
         List<CompetenciaDaTaxonomia> taxonomia = competencias(idsDeCompetencias);
 
         var resumos = new HashMap<UUID, ResumoDoPerfil>();

@@ -36,7 +36,7 @@ export function PerfilPublico() {
 
 export function NomeDoCurso({ curso }: { curso: Curso | null }) {
   if (!curso) return null
-  return <p className="perfil-curso">{curso.nome}</p>
+  return <p className="perfil-curso">{curso.nomeExibicao}</p>
 }
 
 export function ListaDeCompetencias({ competencias }: { competencias: Competencia[] }) {

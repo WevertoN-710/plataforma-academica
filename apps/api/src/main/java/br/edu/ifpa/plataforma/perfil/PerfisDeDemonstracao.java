@@ -17,7 +17,8 @@ import java.util.stream.Collectors;
 
 /**
  * Criação de perfis para a carga de demonstração (tarefa 13), pelos mesmos casos de uso da
- * tela. Curso e competências chegam pelo nome da taxonomia. <b>Só existe com os perfis
+ * tela. O curso chega pelo código do catálogo oficial; as competências, pelo nome da
+ * taxonomia. <b>Só existe com os perfis
  * {@code demo} e {@code dev} ativos juntos.</b>
  */
 @Service
@@ -35,15 +36,14 @@ public class PerfisDeDemonstracao {
     }
 
     /**
-     * @param curso nome exato do curso; nulo para servidor
+     * @param codigoDoCurso os 3 dígitos do curso no catálogo; nulo para servidor
      * @throws IllegalArgumentException curso ou competência fora da taxonomia
      */
     @Transactional
-    public void criar(UUID usuarioId, String nomeExibicao, String curso, String periodo, String apresentacao,
+    public void criar(UUID usuarioId, String nomeExibicao, String codigoDoCurso, String periodo, String apresentacao,
                       List<String> nomesDasCompetencias) {
-        UUID cursoId = curso == null ? null : cursos.findAllByOrderByNivelAscNomeAsc().stream()
-                .filter(existente -> existente.getNome().equals(curso)).map(Curso::getId).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Curso fora do catálogo: " + curso));
+        UUID cursoId = codigoDoCurso == null ? null : cursos.findByCodigo(codigoDoCurso).map(Curso::getId)
+                .orElseThrow(() -> new IllegalArgumentException("Curso fora do catálogo: " + codigoDoCurso));
         List<UUID> escolhidas = competencias(nomesDasCompetencias);
 
         manter.salvar(usuarioId, nomeExibicao, cursoId, periodo, apresentacao);

@@ -1,11 +1,13 @@
 import { ehErroDaApi, requisitar } from './cliente'
 
-export type NivelCurso = 'TECNICO_INTEGRADO' | 'SUPERIOR'
+export type NivelCurso = 'TECNICO_INTEGRADO' | 'TECNICO_SUBSEQUENTE' | 'SUPERIOR'
 
 export interface Curso {
   id: string
   nome: string
   nivel: NivelCurso
+  /** O nome com o nível entre parênteses, quando técnico. É o que a tela mostra. */
+  nomeExibicao: string
 }
 
 export interface Competencia {
