@@ -46,7 +46,7 @@ login de uma derruba o da outra.
 | Problema | O que fazer |
 |---|---|
 | A janela pede login de novo | Use a outra janela já logada, ou entre de novo com a mesma conta. |
-| A Luana já solicitou (ensaio anterior) | Faça a demonstração com a Joana (`202438390004`) no projeto da piscicultura (Prof. Raimundo), ou recarregue os dados pelo README antes da apresentação. |
+| A Luana já solicitou (ensaio anterior) | Faça a demonstração com a Joana (`202408590004`) no projeto da piscicultura (Prof. Raimundo), ou recarregue os dados pelo README antes da apresentação. |
 | Erro ao aceitar | Mostre o fluxo pela janela C (Helena), aceitando o Caio ou o Davi no aplicativo da feira. |
 | A API não responde | Confira o terminal da API; se caiu, suba de novo com `./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"`. Os dados continuam no banco. |
 | Nada funciona | Mostre os prints de `prints/banner/` e explique o fluxo por eles. |

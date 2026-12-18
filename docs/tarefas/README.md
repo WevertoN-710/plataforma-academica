@@ -96,3 +96,5 @@ A especificação continua em `docs/tarefas/S2/`. A partir da S3, nenhum código
   para o SIEPEX; proteger com bloqueio por aluno depois do SIEPEX.
 - Recusar palavra comum seguida só de números ou símbolos (por exemplo, flamengo2019), com
   lista curta de bases. Depois do SIEPEX.
+- Conferir, no cadastro de aluno, se os 3 dígitos do curso na matrícula existem no catálogo
+  oficial de cursos (V7). Depois do SIEPEX.

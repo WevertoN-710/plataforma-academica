@@ -12,6 +12,7 @@ import {
   tamanhoDoTexto,
   type Competencia,
   type MeuPerfil,
+  type NivelCurso,
 } from '../shared/api/perfil'
 import { CHAVE_DA_CONTA, useConta } from '../shared/sessao/sessao'
 import { AreaDeTexto } from '../shared/ui/AreaDeTexto'
@@ -63,6 +64,14 @@ export function EditarPerfil() {
     </div>
   )
 }
+
+// Ordem dos grupos na seleção. O nome de cada opção já traz o nível quando é técnico, para
+// que a seleção fechada diferencie as duas Eletrotécnicas.
+const GRUPOS_DE_CURSO: { nivel: NivelCurso; rotulo: string }[] = [
+  { nivel: 'SUPERIOR', rotulo: 'Superior' },
+  { nivel: 'TECNICO_INTEGRADO', rotulo: 'Técnico integrado' },
+  { nivel: 'TECNICO_SUBSEQUENTE', rotulo: 'Técnico subsequente' },
+]
 
 type Erros = { nome?: string; curso?: string; periodo?: string; apresentacao?: string }
 
@@ -137,24 +146,17 @@ function FormularioDoPerfil({ conta, inicial }: { conta: Conta; inicial: MeuPerf
       {aluno && (
         <Selecao rotulo="Curso" required valor={cursoId} aoMudar={setCursoId} erro={erros.curso}>
           <option value="">{cursos.isPending ? 'Carregando…' : 'Escolha o seu curso'}</option>
-          <optgroup label="Superior">
-            {cursos.data
-              ?.filter((curso) => curso.nivel === 'SUPERIOR')
-              .map((curso) => (
-                <option key={curso.id} value={curso.id}>
-                  {curso.nome}
-                </option>
-              ))}
-          </optgroup>
-          <optgroup label="Técnico integrado">
-            {cursos.data
-              ?.filter((curso) => curso.nivel === 'TECNICO_INTEGRADO')
-              .map((curso) => (
-                <option key={curso.id} value={curso.id}>
-                  {curso.nome}
-                </option>
-              ))}
-          </optgroup>
+          {GRUPOS_DE_CURSO.map(({ nivel, rotulo }) => (
+            <optgroup key={nivel} label={rotulo}>
+              {cursos.data
+                ?.filter((curso) => curso.nivel === nivel)
+                .map((curso) => (
+                  <option key={curso.id} value={curso.id}>
+                    {curso.nomeExibicao}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
         </Selecao>
       )}
       <Campo

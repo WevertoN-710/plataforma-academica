@@ -77,8 +77,8 @@ matrículas são fictícios.
 | Luana Cardoso | `202438390001` | Aluna **para solicitar ao vivo**: feed com 100%, 33%, 29% e 25% |
 | Ana Beatriz Moraes | `202438390002` | Aluna já aceita na equipe da previsão do rio |
 | Caio Lobato | `202438390003` | Aluno com solicitação pendente |
-| Joana Siqueira | `202438390004` | Aluna com 2 solicitações pendentes |
-| Mateus Pantoja | `202438390005` | Aluno com uma solicitação recusada |
+| Joana Siqueira | `202408590004` | Aluna com 2 solicitações pendentes |
+| Mateus Pantoja | `202435690005` | Aluno com uma solicitação recusada |
 | Davi Monteiro | `202438390006` | Aluno com 2 solicitações pendentes |
 
 Projetos: 7, de pesquisa e de extensão, com vagas de 2 a 4. O projeto "Educação ambiental

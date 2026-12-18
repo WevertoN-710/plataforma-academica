@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * Dados fictícios da demonstração do SIEPEX. E-mails ({@code demo.*}) e matrículas
- * ({@code 2024383900xx}) são obviamente fictícios; os nomes foram inventados e não se
+ * ({@code 2024<curso>900xx}) são obviamente fictícios; os nomes foram inventados e não se
  * referem a nenhuma pessoa real.
  *
  * <p>As competências foram escolhidas para que o feed mostre compatibilidades bem
@@ -18,8 +18,17 @@ final class DadosDeDemonstracao {
     record Servidor(String chave, String email, String nome, String apresentacao, List<String> competencias) {
     }
 
-    record Aluno(String chave, String matricula, String nome, String curso, String periodo,
+    /**
+     * @param curso código do curso no catálogo oficial (os 3 dígitos da matrícula)
+     * @param numero os 2 últimos dígitos da matrícula
+     */
+    record Aluno(String chave, String numero, String nome, String curso, String periodo,
                  List<String> competencias) {
+
+        /** Ano de ingresso 2024, o código do curso e 900 seguido do número: {@code 2024 383 90001}. */
+        String matricula() {
+            return "2024" + curso + "900" + numero;
+        }
     }
 
     /** @param prazo dias a partir de hoje até o fim das inscrições; nulo sem prazo */
@@ -32,9 +41,10 @@ final class DadosDeDemonstracao {
     record Solicitacao(String aluno, String projeto, String mensagem, Desfecho desfecho) {
     }
 
-    private static final String BCC = "Bacharelado em Ciência da Computação";
-    private static final String LICENCIATURA = "Licenciatura (eixo Formação de Professores)";
-    private static final String ENGENHARIA = "Engenharia (eixo Controle e Processos Industriais)";
+    // Códigos do catálogo oficial (V7). Só cursos superiores, como nos dados originais.
+    private static final String CIENCIA_DA_COMPUTACAO = "383";
+    private static final String CIENCIAS_BIOLOGICAS = "085";
+    private static final String ENGENHARIA_SANITARIA = "356";
 
     static final List<Servidor> SERVIDORES = List.of(
             new Servidor("computacao", "demo.prof.computacao@ifpa.edu.br", "Profa. Helena Vasconcelos",
@@ -49,22 +59,22 @@ final class DadosDeDemonstracao {
                             "Educação ambiental")));
 
     static final List<Aluno> ALUNOS = List.of(
-            new Aluno("luana", "202438390001", "Luana Cardoso", BCC, "5º semestre",
+            new Aluno("luana", "01", "Luana Cardoso", CIENCIA_DA_COMPUTACAO, "5º semestre",
                     List.of("Python", "Estatística", "Coleta e análise de água", "Química analítica",
                             "Ecologia de ecossistemas aquáticos")),
-            new Aluno("ana", "202438390002", "Ana Beatriz Moraes", BCC, "7º semestre",
+            new Aluno("ana", "02", "Ana Beatriz Moraes", CIENCIA_DA_COMPUTACAO, "7º semestre",
                     List.of("Python", "Inteligência artificial", "Ciência de dados", "Estatística", "Banco de dados",
                             "Redação científica")),
-            new Aluno("caio", "202438390003", "Caio Lobato", BCC, "3º semestre",
+            new Aluno("caio", "03", "Caio Lobato", CIENCIA_DA_COMPUTACAO, "3º semestre",
                     List.of("JavaScript", "Desenvolvimento web", "Desenvolvimento mobile", "Banco de dados",
                             "Engenharia de software")),
-            new Aluno("joana", "202438390004", "Joana Siqueira", LICENCIATURA, "4º semestre",
+            new Aluno("joana", "04", "Joana Siqueira", CIENCIAS_BIOLOGICAS, "4º semestre",
                     List.of("Educação ambiental", "Coleta e análise de água", "Ecologia de ecossistemas aquáticos",
                             "Microscopia", "Botânica", "Pesquisa de campo", "Oratória")),
-            new Aluno("mateus", "202438390005", "Mateus Pantoja", ENGENHARIA, "6º semestre",
+            new Aluno("mateus", "05", "Mateus Pantoja", ENGENHARIA_SANITARIA, "6º semestre",
                     List.of("Eletrônica", "Sistemas embarcados", "Python", "Energias renováveis",
                             "Automação industrial")),
-            new Aluno("davi", "202438390006", "Davi Monteiro", BCC, "2º semestre",
+            new Aluno("davi", "06", "Davi Monteiro", CIENCIA_DA_COMPUTACAO, "2º semestre",
                     List.of("Java", "Banco de dados", "Desenvolvimento web", "Agroecologia", "Manejo de culturas",
                             "Extensão comunitária")));
 

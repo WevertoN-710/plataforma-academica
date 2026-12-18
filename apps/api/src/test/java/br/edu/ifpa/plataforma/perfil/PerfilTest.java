@@ -42,6 +42,9 @@ class PerfilTest {
     @Autowired
     JdbcClient jdbc;
 
+    @Autowired
+    Perfis perfis;
+
     // --- criar e atualizar o próprio perfil ---
 
     @Test
@@ -346,12 +349,44 @@ class PerfilTest {
     }
 
     @Test
-    void listaOsCursos() throws Exception {
+    void listaOs16CursosOficiaisPorNivelENome() throws Exception {
         String json = corpo(como(novoAluno(), get("/api/v1/cursos")));
 
-        assertThat(JsonPath.<List<String>>read(json, "$[*].nome")).contains(BCC);
-        assertThat(JsonPath.<List<String>>read(json, "$[*].nivel"))
-                .contains("SUPERIOR", "TECNICO_INTEGRADO");
+        assertThat(JsonPath.<List<String>>read(json, "$[*].nomeExibicao")).containsExactly(
+                "Bacharelado em Ciência da Computação",
+                "Engenharia de Pesca",
+                "Engenharia Sanitária e Ambiental",
+                "Licenciatura em Ciências Biológicas",
+                "Licenciatura em Letras",
+                "Tecnologia em Redes de Computadores",
+                "Agrimensura (Técnico Integrado)",
+                "Edificações (Técnico Integrado)",
+                "Eletrotécnica (Técnico Integrado)",
+                "Informática (Técnico Integrado)",
+                "Meio Ambiente (Técnico Integrado)",
+                "Agropecuária (Técnico Subsequente)",
+                "Aquicultura (Técnico Subsequente)",
+                "Automação Industrial (Técnico Subsequente)",
+                "Eletrotécnica (Técnico Subsequente)",
+                "Segurança do Trabalho (Técnico Subsequente)");
+        // O código fica no banco, para a matrícula; a API não precisa dele.
+        assertThat(json).doesNotContain("codigo");
+    }
+
+    @Test
+    void cursoTecnicoApareceComONivelNoPerfilENoResumoDasSolicitacoes() throws Exception {
+        Conta aluno = novoAluno();
+        var dados = perfilDeAluno("Rui Pereira", null);
+        dados.put("cursoId", cursoPorCodigo("108").toString());
+        assertThat(salvarPerfil(aluno, dados).getStatus()).isEqualTo(200);
+
+        String publico = corpo(como(novoAluno(), get("/api/v1/perfis/" + aluno.id())));
+        assertThat(JsonPath.<String>read(publico, "$.curso.nome")).isEqualTo("Eletrotécnica");
+        assertThat(JsonPath.<String>read(publico, "$.curso.nivel")).isEqualTo("TECNICO_SUBSEQUENTE");
+        assertThat(JsonPath.<String>read(publico, "$.curso.nomeExibicao"))
+                .isEqualTo("Eletrotécnica (Técnico Subsequente)");
+        assertThat(perfis.resumos(List.of(aluno.id())).get(aluno.id()).curso())
+                .isEqualTo("Eletrotécnica (Técnico Subsequente)");
     }
 
     // --- apoio ---
@@ -393,6 +428,10 @@ class PerfilTest {
         dados.put("cursoId", curso(BCC).toString());
         dados.put("apresentacao", apresentacao);
         return dados;
+    }
+
+    private UUID cursoPorCodigo(String codigo) {
+        return jdbc.sql("select id from nucleo.curso where codigo = ?").param(codigo).query(UUID.class).single();
     }
 
     private UUID curso(String nome) {

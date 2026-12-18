@@ -57,8 +57,19 @@ class CargaDeDemonstracaoTest {
         assertThat(contar("select count(*) from identidade.papel_usuario where papel = 'SERVIDOR'")).isEqualTo(3);
         assertThat(jdbc.sql("select email from identidade.usuario where tipo_conta = 'SERVIDOR'")
                 .query(String.class).list()).allMatch(email -> email.startsWith("demo.prof."));
-        assertThat(jdbc.sql("select matricula from identidade.usuario where tipo_conta = 'ALUNO'")
-                .query(String.class).list()).allMatch(matricula -> matricula.matches("2024383900[0-9]{2}"));
+        // Matrícula fictícia com o código do curso do aluno, e só cursos superiores.
+        List<Map<String, Object>> alunos = jdbc.sql("""
+                        select u.matricula, c.codigo, c.nivel from identidade.usuario u
+                          join nucleo.perfil p on p.usuario_id = u.id
+                          join nucleo.curso c on c.id = p.curso_id
+                         where u.tipo_conta = 'ALUNO'""")
+                .query().listOfRows();
+        assertThat(alunos).hasSize(6).allSatisfy(aluno -> {
+            assertThat((String) aluno.get("matricula")).matches("2024[0-9]{3}900[0-9]{2}")
+                    .startsWith("2024" + aluno.get("codigo"));
+            assertThat(aluno.get("nivel")).isEqualTo("SUPERIOR");
+        });
+        assertThat(alunos.stream().map(aluno -> aluno.get("codigo")).distinct().count()).isGreaterThan(1);
 
         // Perfis com 4 a 8 competências cada.
         List<Integer> porPerfil = jdbc.sql("""
